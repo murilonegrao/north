@@ -195,6 +195,8 @@ More states, other CIPs, wave-2 UI languages and beyond (NFR-14), periodic re-ve
 | **E3 Ireland higher education** (2 weeks) | FR-32, FR-21, BR-04, BR-08 | QQI register ingestion (NFQ 6–10, ISCED-F), linking to the immigration lists with reconciliation; `travelling_party` in the profile; Irish family criterion and cost | Irish HE search with Stamp 2 status per programme and the family criterion explained |
 | **E4 US every level and field** (2–3 weeks) | FR-02, FR-03, FR-10, FR-11, NFR-02, BR-01, BR-11, BR-17 | national IPEDS ingestion at every award level (incl. `IC<year>_PY`); generic `level`; STEM rule by level; "official data only" label; indexes and a load test over about 280,000 programs; the existing 132 Texas tech master's become the first slice | listing p95 < 500 ms over the full table; the Texas slice coverage unchanged |
 
+**Institutional mailbox (record 0010):** send to and receive from institutions through a dedicated Hostinger mailbox (SMTP + IMAP in the worker), threads per institution in the admin, replies linked to fields as `correspondence`, batch approval. Needs from the author: the mailbox, worker egress on 993 and a sealed secret in `k3s-gitops`, and the legitimate-interest assessment, record of processing and privacy-page section before the first request. Email marketing comes later, built in North; it is not planned yet.
+
 Letters for the author (0008/T8): QQI (TrustEd terms, NFQ codes) and SEVP (English-training flag); drafts kept privately, outside the repository.
 
 ---

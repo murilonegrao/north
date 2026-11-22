@@ -2,7 +2,7 @@
 title: "Software Requirements Specification — North"
 type: requirements
 project: north
-version: 2.1
+version: 2.2
 status: baseline
 level: M
 language: en
@@ -14,7 +14,7 @@ updated: 2026-11-22
 
 *A map of study programs, from English courses to doctorates, for international students who bring their families*
 
-**Author:** Murilo · **Version:** 2.1 · **Date:** 2026-11-22 · **Rigor level:** M (own product, MVP)
+**Author:** Murilo · **Version:** 2.2 · **Date:** 2026-11-22 · **Rigor level:** M (own product, MVP)
 
 > [!note] Address and public repo
 > The planned address is `north.harpia.info`. The repository will be public, so this document contains no personal data: the family appears only as a **user profile** (number of dependents, whether the spouse can work), never with names. This SRS is written in English, like the rest of the repository.
@@ -33,6 +33,7 @@ updated: 2026-11-22
 | 1.6 | 2026-11-22 | Murilo | email from the admin area (record 0007): new FR-27; FR-25 allows password reset by email with the second factor still required |
 | 2.0 | 2026-11-22 | Murilo | scope change after elicitation round 3 (record 0008): English placement test, Ireland (English courses and higher education at NFQ 6–10) and every US award level and field; new SO6–SO9, FR-28 to FR-35, NFR-17 to NFR-19, BR-18 to BR-21; FR-02, FR-03, FR-10, FR-11, FR-16, FR-20, FR-21, FR-26, NFR-02, C-09, BR-01, BR-04, BR-07, BR-08, BR-11 and BR-17 changed; new user class and persona update |
 | 2.1 | 2026-11-22 | Murilo | contacts from official lists (ILEP, TrustEd, DAPIP, IPEDS HD) kept privately for the admin (record 0009): NFR-10, FR-05 and FR-30 changed |
+| 2.2 | 2026-11-22 | Murilo | institutional mailbox (record 0010): send to and receive from institutions through a dedicated mailbox, replies as sources; new FR-36 to FR-39; FR-27 changed; email marketing later, built in North |
 
 ---
 
@@ -271,7 +272,7 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | FR-10 | show a coverage dashboard **per curation slice** (FR-34): how many programs, how many with each dimension verified, which items are pending; programs outside every slice count as "official data only" (record 0008/T11) | Must | UC09 |
 | FR-11 | mark a curation slice as "complete" only when the BR-11 checklist is satisfied for every program in it | Should | UC09 |
 | FR-25 | authenticate the curator/administrator before any edit, ingestion or review, with username, password (Argon2id) and a TOTP second factor; roles `viewer`, `curator`, `admin`; every admin action in an append-only audit log; search stays open without login (record 0006). A forgotten password can be reset through a single-use link sent to the account's verified email; the TOTP code is still required (record 0007/E7) | Must | UC05–UC09 |
-| FR-27 | send email to admin accounts through an outbox the worker delivers over SMTP: address confirmation, password reset links, security notices (password, authenticator, address or access changed, sign-in from a new address, sign-in paused) and failed-job notices; plain text in the account's admin language; no email to the public (record 0007) | Should | UC11 |
+| FR-27 | send email to admin accounts through an outbox the worker delivers over SMTP: address confirmation, password reset links, security notices (password, authenticator, address or access changed, sign-in from a new address, sign-in paused) and failed-job notices; plain text in the account's admin language; mail to institutions goes through the institutional mailbox instead (FR-36, record 0010) | Should | UC11 |
 
 **Ireland ingestion** (record 0008/T3–T7)
 | ID | The system shall… | Priority | UC |
@@ -288,6 +289,14 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | FR-28 | run a placement test of about 60–70 original items in four skills (grammar 20, vocabulary 15, reading 3 texts × 4, listening 3 clips × 4 with pre-generated audio and its script), loaded from the versioned item bank in `data/placement/items/`; it takes at most 25 minutes and runs without an account | Must | UC12 |
 | FR-29 | compute a band per skill (the highest band with ≥ 70% correct and every lower band ≥ 70%) and an overall band (median of the skills; with an even count, the lower of the two middle bands), and show the matching ranges of IELTS Academic, TOEFL iBT (1–6, with the 0–120 concordance as secondary until 2028-01-31), Cambridge English Scale, Duolingo, PTE Academic, LanguageCert Academic and Trinity ISE, taken only from `data/reference/cefr_test_mappings.csv`; per-skill ranges only where the test owner publishes them; the result keeps the label of BR-19 | Must | UC12 |
 | FR-35 | keep the placement result in the browser (with JSON export and monthly retake showing the change per skill), use it as the profile's estimated band to filter English courses (`cefr_entry` ≤ overall band), and, for a degree program the user picked, show the gap to its English minimum as a target score that the English-course search can use (SO9) | Must | UC12, UC04 |
+
+**Institutional mailbox** (record 0010; admin notices stay in FR-27)
+| ID | The system shall… | Priority | UC |
+|---|---|---|---|
+| FR-36 | send email to institutions through a dedicated mailbox (SMTP) and read its replies (IMAP) from the worker; never delete mail from the mailbox | Must | — |
+| FR-37 | let an admin write to one institution or a batch from a template, to the international office's role address from the institution's site (a list contact only when none is found); a batch is approved before it sends; reminders and pacing configurable (defaults: one reminder after 7 business days, close after 14 more, weekdays 09:00–16:00 campus time, 50 new a day) | Must | — |
+| FR-38 | show a thread per institution with what was sent and received; link a reply to a program field so it becomes a private `correspondence` source (BR-15); list unmatched mail for a manual match | Must | — |
+| FR-39 | put in every message who North is, why it writes, where the address came from, a privacy link and one line to refuse; keep refusals as hashes so they survive list reloads; no open or click tracking | Must | — |
 
 **Assisted extraction**
 | ID | The system shall… | Priority | UC |
