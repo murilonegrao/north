@@ -232,4 +232,5 @@ k3s-gitops  ··step 4··step 5··Postgres backup··   (F5 prerequisites)
 1. Send the QQI and SEVP emails (0008/T8); review the source code → ISCED level map when it is proposed (0008/T12).
 2. Validate the SRS 2.0 baseline (round-3 changes) and close it in §9.1.
 3. Start E1: item bank schema, scoring module and the CEFR mapping file; write the first items.
+   - Placement bank in the database (record 0011): tables and seed from the YAML, form draw weighted by exposure, scoring on the server, per-item counters, admin review and statistics; then weekly item batches as drafts.
 4. Still open from earlier: the manual pilot of site fields (Phase 4) and LLM-assisted extraction (Phase 8) continue on the Texas slice; k3s steps 4–5 and the Postgres backup before curated data goes live.

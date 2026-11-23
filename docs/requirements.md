@@ -2,7 +2,7 @@
 title: "Software Requirements Specification — North"
 type: requirements
 project: north
-version: 2.2
+version: 2.3
 status: baseline
 level: M
 language: en
@@ -34,6 +34,7 @@ updated: 2026-11-22
 | 2.0 | 2026-11-22 | Murilo | scope change after elicitation round 3 (record 0008): English placement test, Ireland (English courses and higher education at NFQ 6–10) and every US award level and field; new SO6–SO9, FR-28 to FR-35, NFR-17 to NFR-19, BR-18 to BR-21; FR-02, FR-03, FR-10, FR-11, FR-16, FR-20, FR-21, FR-26, NFR-02, C-09, BR-01, BR-04, BR-07, BR-08, BR-11 and BR-17 changed; new user class and persona update |
 | 2.1 | 2026-11-22 | Murilo | contacts from official lists (ILEP, TrustEd, DAPIP, IPEDS HD) kept privately for the admin (record 0009): NFR-10, FR-05 and FR-30 changed |
 | 2.2 | 2026-11-22 | Murilo | institutional mailbox (record 0010): send to and receive from institutions through a dedicated mailbox, replies as sources; new FR-36 to FR-39; FR-27 changed; email marketing later, built in North |
+| 2.3 | 2026-11-22 | Murilo | placement bank in the database with rotation and item statistics (record 0011): FR-28, BR-19 and NFR-18 changed; new FR-40 |
 
 ---
 
@@ -286,8 +287,9 @@ Interviews and surveys with other students are deferred until after the MVP. For
 **English placement** (record 0008/T17–T24, `docs/design/english-placement-v0.md`)
 | ID | The system shall… | Priority | UC |
 |---|---|---|---|
-| FR-28 | run a placement test of about 60–70 original items in four skills (grammar 20, vocabulary 15, reading 3 texts × 4, listening 3 clips × 4 with pre-generated audio and its script), loaded from the versioned item bank in `data/placement/items/`; it takes at most 25 minutes and runs without an account | Must | UC12 |
+| FR-28 | run a placement test without an account on a form drawn for each attempt from the item bank in the database: per band A2–C1, grammar 6, vocabulary 6, reading 1 text × 4 (listening 1 clip × 4 with pre-generated audio and its script, when it exists); less-shown items are favoured (`1 / (1 + served)`); the form carries no answers and is scored by the server (0011/S1–S3) | Must | UC12 |
 | FR-29 | compute a band per skill (the highest band with ≥ 70% correct and every lower band ≥ 70%) and an overall band (median of the skills; with an even count, the lower of the two middle bands), and show the matching ranges of IELTS Academic, TOEFL iBT (1–6, with the 0–120 concordance as secondary until 2028-01-31), Cambridge English Scale, Duolingo, PTE Academic, LanguageCert Academic and Trinity ISE, taken only from `data/reference/cefr_test_mappings.csv`; per-skill ranges only where the test owner publishes them; the result keeps the label of BR-19 | Must | UC12 |
+| FR-40 | let the admin review placement items (draft, approved, retired; editing an approved item makes a new version) and see per item version how often it was served, answered, correct and skipped, the picks per option and the correct rate per overall band, with a flag for review after 30 answers when the item does not fit its band (0011/S4–S5) | Must | — |
 | FR-35 | keep the placement result in the browser (with JSON export and monthly retake showing the change per skill), use it as the profile's estimated band to filter English courses (`cefr_entry` ≤ overall band), and, for a degree program the user picked, show the gap to its English minimum as a target score that the English-course search can use (SO9) | Must | UC12, UC04 |
 
 **Institutional mailbox** (record 0010; admin notices stay in FR-27)
@@ -394,7 +396,7 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | NFR-14 | Internationalization | The UI is multilingual. English is the default and source language; every UI string goes through i18n from the first commit. Languages ship in waves, most widely used by the audience first: wave 1 (v0.1) en, es, pt-BR, zh-Hans; wave 2 hi, fr, ar, vi, ko, ja; more on demand. Translations are UI strings and help texts only; program data stays in English. Dates, numbers and currency use the viewer's locale (Intl). Layout uses CSS logical properties so right-to-left languages (ar) work without a redesign. Each language has its own URL prefix with hreflang tags (see NFR-15). A missing translation falls back to English, never to an empty string or a key. | Must | CI check for missing keys + RTL visual review |
 | NFR-15 | Findability | program pages are indexable, with a stable URL, their own title and description, and a sitemap | Should | review |
 | NFR-17 | Transparency | the placement result always says it is an estimate, names the skills tested and the ones not tested, and cites the official table and check date behind every test range; no test owner's document, prose or logo is reproduced | Must | UI review + test |
-| NFR-18 | Maintainability / licensing | placement items are original, versioned (`bank_version`) and validated against `schema/placement-item.schema.json` in CI; no CEFR descriptor or test-owner item is copied | Must | CI + review |
+| NFR-18 | Maintainability / licensing | placement items are original and versioned; an item enters the draw only after the author approves it in the admin, and approval runs the bank checks (four options, answer, id per skill and band); no CEFR descriptor or test-owner item is copied (0011/S5) | Must | approval checks + review |
 | NFR-19 | Accessibility | every listening clip has its script available after the answer is given; the test works with keyboard only and at 360 px | Should | manual audit |
 | NFR-16 | Recoverability | since curated data lives in the database (A1), the database has a daily backup with a restore test before curated data enters production | Must | restore test |
 
@@ -435,7 +437,7 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | BR-17 | The STEM OPT extension applies only to bachelor's, master's and doctoral degrees (8 CFR 214.2(f)(10)(ii)(C)); certificates, associate's degrees and language courses get `us.stem_opt` `confirmed_negative` with the reason "level not eligible" and the flag `no_stem_opt_extension` (0008/T16). A degree whose primary CIP is 52.12xx stays in scope with the same flag, because no 52.12xx code is on the DHS STEM list (version 2024-07-22). The card says so, and `post_study_work` scores those programs on the 12-month OPT only (R1); English language study gives no OPT at all. The flag is recomputed when a new STEM list version is loaded. |
 
 | BR-18 | **Absence from the Irish lists is not a "no".** A programme on ILEP or TrustEd is `confirmed_official` for Stamp 2. A programme found on neither stays `unknown` until every list row of its provider is linked (automatically or by reconciliation) and the curator confirms; only then can it become `confirmed_negative`, with both list versions as the source. A programme moving from ILEP to TrustEd never loses its status automatically (0008/T6, C1). |
-| BR-19 | The placement result is an **estimate**, never an official score: it names the skills tested (grammar, vocabulary, reading, listening) and the ones not tested (writing, speaking), and is never stored on the server (0008/T18, NFR-10). |
+| BR-19 | The placement result is an **estimate**, never an official score: it names the skills tested (grammar, vocabulary, reading, listening) and the ones not tested (writing, speaking), and is never stored on the server: answers are sent only to be scored, and only anonymous per-item counters are kept (0008/T18, 0011/S3–S4, NFR-10). |
 | BR-20 | A CEFR band becomes a test score **only through the test owner's official table**, stored as typed boundaries with citation and check date; a range is shown, never a single number; per-skill ranges only where the owner publishes them. Program English minimums carry their scale (`toefl_ibt_scale` ∈ `ibt_0_120`, `ibt_1_6`) and are compared through ETS's concordance (0008/T17, T20). |
 | BR-21 | A language course's eligibility for a student permission follows its country: in Ireland, 25+ weeks on the ILEP/TrustEd list, each course giving up to 8 months and three courses at most; in the US, F-1 with F-2 dependants, at most 24 months, no OPT or CPT. These limits are `migration_rules` rows with check date (0008/C2, T14). |
 
