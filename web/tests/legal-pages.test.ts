@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import App from '../src/App.vue'
 import { OPERATOR } from '../src/legal'
+import CookiesView from '../src/views/CookiesView.vue'
 import PrivacyView from '../src/views/PrivacyView.vue'
 import TermsView from '../src/views/TermsView.vue'
 import { makeI18n } from './helpers'
@@ -15,6 +16,7 @@ function makeLegalRouter() {
       { path: '/:lang/', component: { template: '<div />' } },
       { path: '/:lang/privacy', component: PrivacyView },
       { path: '/:lang/terms', component: TermsView },
+      { path: '/:lang/cookies', component: CookiesView },
     ],
   })
 }
@@ -35,6 +37,7 @@ describe('legal pages', () => {
     expect(links).toEqual([
       ['Privacy', '/en/privacy'],
       ['Terms of use', '/en/terms'],
+      ['Cookies', '/en/cookies'],
     ])
   })
 
@@ -51,6 +54,7 @@ describe('legal pages', () => {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
     }
     expect(body.find(`a[href="/en/terms"]`).exists()).toBe(true)
+    expect(body.find(`a[href="/en/cookies"]`).exists()).toBe(true)
   })
 
   it('shows the terms of use, linked back to the privacy policy', async () => {
@@ -59,6 +63,22 @@ describe('legal pages', () => {
     const body = wrapper.get('.legal-body')
     expect(body.text()).toContain(OPERATOR.name)
     expect(body.text()).toContain('não é assessoria imigratória')
+    for (const a of wrapper.get('.contents').findAll('a')) {
+      expect(body.find(a.attributes('href')!).exists()).toBe(true)
+    }
+    expect(body.find(`a[href="/en/privacy"]`).exists()).toBe(true)
+  })
+
+  it('lists every browser storage key in the cookie policy, and the only cookie', async () => {
+    const wrapper = await mountAt('/en/cookies')
+    expect(wrapper.get('h1').text()).toBe('Cookie policy')
+    const body = wrapper.get('.legal-body')
+    expect(body.text()).toContain(`CNPJ ${OPERATOR.cnpj}`)
+    // Keep in step with theme.ts, i18n.ts, placement/result.ts, admin/guard.ts and api/admin/deps.py.
+    for (const key of ['north.locale', 'north.theme', 'north.placement.results', 'north.admin.locale', '__Host-north_admin']) {
+      expect(body.text()).toContain(key)
+    }
+    expect(body.text()).toContain('não mostramos banner')
     for (const a of wrapper.get('.contents').findAll('a')) {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
     }

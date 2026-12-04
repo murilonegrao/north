@@ -19,6 +19,7 @@ const inCourses = computed(() => route.path.startsWith(coursesPath.value))
 const inPlacement = computed(() => route.path.startsWith(placementPath.value))
 const privacyPath = computed(() => `/${prefix.value}/privacy`)
 const termsPath = computed(() => `/${prefix.value}/terms`)
+const cookiesPath = computed(() => `/${prefix.value}/cookies`)
 const themeLabel = computed(() => (theme.value === 'dark' ? t('theme.toLight') : t('theme.toDark')))
 // The admin area has its own layout (AdminShell): no public header, notice or footer.
 const isAdmin = computed(() => route.meta.admin === true)
@@ -64,6 +65,7 @@ const isAdmin = computed(() => route.meta.admin === true)
       <nav class="footer-nav" :aria-label="t('footer.legal')">
         <RouterLink :to="privacyPath" class="footer-link">{{ t('footer.privacy') }}</RouterLink>
         <RouterLink :to="termsPath" class="footer-link">{{ t('footer.terms') }}</RouterLink>
+        <RouterLink :to="cookiesPath" class="footer-link">{{ t('footer.cookies') }}</RouterLink>
       </nav>
     </div>
   </footer>

@@ -208,7 +208,9 @@ const sections = [
       O site público não usa cookies. A área administrativa usa um único cookie essencial, de sessão
       (<code>__Host-north_admin</code>), criado só quando alguém da equipe entra; ele não serve para
       rastrear e some ao sair ou quando a sessão expira. O armazenamento local do navegador guarda só o que
-      está na seção 3 e, para a equipe, o idioma da área administrativa.
+      está na seção 3 e, para a equipe, o idioma da área administrativa. A lista completa, com nome,
+      finalidade e duração de cada item, está na
+      <RouterLink :to="`/${prefix}/cookies`">Política de cookies</RouterLink>.
     </p>
 
     <h2 id="mudancas">12. Mudanças nesta política</h2>
@@ -216,6 +218,6 @@ const sections = [
       Quando esta política mudar, publicamos a nova versão nesta página com a data de atualização. Veja
       também os <RouterLink :to="`/${prefix}/terms`">Termos de uso</RouterLink>.
     </p>
-    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão.</p>
+    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão; no mesmo dia, link para a Política de cookies.</p>
   </LegalPage>
 </template>

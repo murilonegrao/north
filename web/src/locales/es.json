@@ -71,6 +71,7 @@
     "license": "Código AGPL-3.0 · Datos CC BY 4.0",
     "privacy": "Privacidad",
     "terms": "Términos de uso",
+    "cookies": "Cookies",
     "legal": "Legal"
   },
   "badge": {
@@ -440,6 +441,10 @@
     "terms": {
       "pageTitle": "Términos de uso",
       "pageDescription": "Términos de uso de North: qué es y qué no es, los datos mostrados, la prueba de nivel, licencias y responsabilidad."
+    },
+    "cookies": {
+      "pageTitle": "Política de cookies",
+      "pageDescription": "Lo que North guarda en tu navegador: solo elementos esenciales, ninguna cookie en el sitio público, sin analítica ni publicidad."
     }
   }
 }
