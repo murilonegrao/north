@@ -50,6 +50,19 @@ export const router = createRouter({
       component: ProgramDetailView,
     },
     {
+      // Legal pages: public, no login, one lazy chunk each; text in Brazilian Portuguese (LGPD).
+      path: `/:lang(${prefixes})/privacy`,
+      name: 'privacy',
+      component: () => import('./views/PrivacyView.vue'),
+      meta: { titleKey: 'legal.privacy.pageTitle', descriptionKey: 'legal.privacy.pageDescription' },
+    },
+    {
+      path: `/:lang(${prefixes})/terms`,
+      name: 'terms',
+      component: () => import('./views/TermsView.vue'),
+      meta: { titleKey: 'legal.terms.pageTitle', descriptionKey: 'legal.terms.pageDescription' },
+    },
+    {
       // Admin area (record 0006): lazy chunk, never indexed, its own layout.
       path: '/admin',
       component: () => import('./admin/AdminShell.vue'),

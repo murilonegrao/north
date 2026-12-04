@@ -65,7 +65,10 @@
     }
   },
   "footer": {
-    "license": "Code AGPL-3.0 · Data CC BY 4.0"
+    "license": "Code AGPL-3.0 · Data CC BY 4.0",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "legal": "Legal"
   },
   "badge": {
     "aria": "Verification status: {status}",
@@ -420,6 +423,20 @@
       "sections": {
         "lists": "From the official lists"
       }
+    }
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "updated": "Last updated: {date}",
+    "contents": "On this page",
+    "portugueseOnly": "This document is published in Brazilian Portuguese, its binding version under Brazilian law (LGPD).",
+    "privacy": {
+      "pageTitle": "Privacy policy",
+      "pageDescription": "How North handles personal data: what stays in your browser, what reaches the server, who sees it and your rights under the LGPD."
+    },
+    "terms": {
+      "pageTitle": "Terms of use",
+      "pageDescription": "Terms of use of North: what it is and is not, the data shown, the placement test, licenses and responsibility."
     }
   }
 }

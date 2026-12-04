@@ -17,6 +17,8 @@ const placementPath = computed(() => `/${prefix.value}/placement`)
 const coursesPath = computed(() => `/${prefix.value}/english-courses`)
 const inCourses = computed(() => route.path.startsWith(coursesPath.value))
 const inPlacement = computed(() => route.path.startsWith(placementPath.value))
+const privacyPath = computed(() => `/${prefix.value}/privacy`)
+const termsPath = computed(() => `/${prefix.value}/terms`)
 const themeLabel = computed(() => (theme.value === 'dark' ? t('theme.toLight') : t('theme.toDark')))
 // The admin area has its own layout (AdminShell): no public header, notice or footer.
 const isAdmin = computed(() => route.meta.admin === true)
@@ -59,6 +61,10 @@ const isAdmin = computed(() => route.meta.admin === true)
     <div class="container footer-row">
       <SigilMark :size="20" />
       <span>{{ t('footer.license') }}</span>
+      <nav class="footer-nav" :aria-label="t('footer.legal')">
+        <RouterLink :to="privacyPath" class="footer-link">{{ t('footer.privacy') }}</RouterLink>
+        <RouterLink :to="termsPath" class="footer-link">{{ t('footer.terms') }}</RouterLink>
+      </nav>
     </div>
   </footer>
   </template>
@@ -160,10 +166,24 @@ main {
 }
 .footer-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.625rem;
   padding-block: 1.25rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
+}
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-inline-start: auto;
+}
+.footer-link {
+  color: var(--text-muted);
+}
+.footer-link:hover,
+.footer-link.router-link-active {
+  color: var(--text);
 }
 </style>
