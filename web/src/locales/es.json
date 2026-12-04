@@ -68,7 +68,10 @@
     }
   },
   "footer": {
-    "license": "Código AGPL-3.0 · Datos CC BY 4.0"
+    "license": "Código AGPL-3.0 · Datos CC BY 4.0",
+    "privacy": "Privacidad",
+    "terms": "Términos de uso",
+    "legal": "Legal"
   },
   "badge": {
     "aria": "Estado de verificación: {status}",
@@ -423,6 +426,20 @@
       "sections": {
         "lists": "De las listas oficiales"
       }
+    }
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "updated": "Última actualización: {date}",
+    "contents": "En esta página",
+    "portugueseOnly": "Este documento se publica en portugués de Brasil, su versión vinculante según la ley brasileña (LGPD).",
+    "privacy": {
+      "pageTitle": "Política de privacidad",
+      "pageDescription": "Cómo North trata los datos personales: qué queda en tu navegador, qué llega al servidor, quién lo ve y tus derechos según la LGPD."
+    },
+    "terms": {
+      "pageTitle": "Términos de uso",
+      "pageDescription": "Términos de uso de North: qué es y qué no es, los datos mostrados, la prueba de nivel, licencias y responsabilidad."
     }
   }
 }

@@ -68,7 +68,10 @@
     }
   },
   "footer": {
-    "license": "代码 AGPL-3.0 · 数据 CC BY 4.0"
+    "license": "代码 AGPL-3.0 · 数据 CC BY 4.0",
+    "privacy": "隐私",
+    "terms": "使用条款",
+    "legal": "法律"
   },
   "badge": {
     "aria": "核实状态：{status}",
@@ -423,6 +426,20 @@
       "sections": {
         "lists": "来自官方清单"
       }
+    }
+  },
+  "legal": {
+    "eyebrow": "法律",
+    "updated": "最后更新：{date}",
+    "contents": "本页内容",
+    "portugueseOnly": "本文件以巴西葡萄牙语发布，这是依据巴西法律（LGPD）具有约束力的版本。",
+    "privacy": {
+      "pageTitle": "隐私政策",
+      "pageDescription": "North 如何处理个人数据：哪些留在你的浏览器中，哪些到达服务器，谁能看到，以及你在 LGPD 下的权利。"
+    },
+    "terms": {
+      "pageTitle": "使用条款",
+      "pageDescription": "North 的使用条款：它是什么、不是什么，所显示的数据，英语分级测试，许可和责任。"
     }
   }
 }
