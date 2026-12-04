@@ -12,3 +12,4 @@ export const OPERATOR = {
 /** Last change to each text (ISO date). Change it, and the history at the end of the page, with the text. */
 export const PRIVACY_UPDATED = '2026-12-04'
 export const TERMS_UPDATED = '2026-12-04'
+export const COOKIES_UPDATED = '2026-12-04'

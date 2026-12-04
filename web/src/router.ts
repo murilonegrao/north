@@ -63,6 +63,12 @@ export const router = createRouter({
       meta: { titleKey: 'legal.terms.pageTitle', descriptionKey: 'legal.terms.pageDescription' },
     },
     {
+      path: `/:lang(${prefixes})/cookies`,
+      name: 'cookies',
+      component: () => import('./views/CookiesView.vue'),
+      meta: { titleKey: 'legal.cookies.pageTitle', descriptionKey: 'legal.cookies.pageDescription' },
+    },
+    {
       // Admin area (record 0006): lazy chunk, never indexed, its own layout.
       path: '/admin',
       component: () => import('./admin/AdminShell.vue'),

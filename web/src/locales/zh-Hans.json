@@ -71,6 +71,7 @@
     "license": "代码 AGPL-3.0 · 数据 CC BY 4.0",
     "privacy": "隐私",
     "terms": "使用条款",
+    "cookies": "Cookie",
     "legal": "法律"
   },
   "badge": {
@@ -440,6 +441,10 @@
     "terms": {
       "pageTitle": "使用条款",
       "pageDescription": "North 的使用条款：它是什么、不是什么，所显示的数据，英语分级测试，许可和责任。"
+    },
+    "cookies": {
+      "pageTitle": "Cookie 政策",
+      "pageDescription": "North 在你的浏览器中保存的内容：仅限必要项目，公开网站不使用 Cookie，没有统计分析或广告。"
     }
   }
 }
