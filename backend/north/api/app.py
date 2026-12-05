@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from north import __version__
 from north.api.admin import router as admin_router
+from north.api.placement import router as placement_router
 from north.api.programs import router as programs_router
 from north.repository.db import DatabaseNotConfigured
 from north.settings import get_settings
@@ -111,6 +112,7 @@ def api_docs() -> HTMLResponse:
 
 
 app.include_router(programs_router)
+app.include_router(placement_router)
 app.include_router(admin_router)
 
 

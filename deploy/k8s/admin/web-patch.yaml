@@ -18,6 +18,9 @@ spec:
             - {name: NORTH_CLIENT_IP_HEADER, value: cf-connecting-ip}
             # Base of the links in emails (record 0007); never taken from the request.
             - {name: NORTH_PUBLIC_URL, value: "https://north.harpia.info"}
+            # Signs the placement form token (record 0011); Secret north-placement.
+            - name: NORTH_PLACEMENT_SECRET
+              valueFrom: {secretKeyRef: {name: north-placement, key: NORTH_PLACEMENT_SECRET, optional: true}}
           volumeMounts:
             - {name: incoming, mountPath: /data/incoming, subPath: incoming}
       volumes:

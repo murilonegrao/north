@@ -163,3 +163,58 @@ describe('providers and contacts (record 0009)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
+
+describe('placement bank (record 0011)', () => {
+  const item = {
+    id: 'gr-b1-07', version: 2, skill: 'grammar', band: 'B1', passage_id: null, prompt: 'If I ___ you, I would ask.',
+    options: ['am', 'were', 'be', 'is'], answer: 1, explanation: 'Second conditional.', author: 'north', status: 'draft',
+    created_at: '2026-11-22T00:00:00Z', approved_at: null,
+    stats: { served: 0, answered: 0, correct: 0, skipped: 0, picks: [0, 0, 0, 0], by_level: {}, flags: [] },
+  }
+  const old = { ...item, version: 1, status: 'approved', stats: { served: 80, answered: 40, correct: 12, skipped: 3, picks: [20, 12, 5, 3], by_level: { A2: { answered: 10, correct: 3 }, C1: { answered: 10, correct: 4 } }, flags: ['too_hard_for_band', 'no_rise_with_level', 'distractor_beats_answer'] } }
+
+  async function mountItem(role: string, routes: Record<string, (init: RequestInit) => [number, unknown]>) {
+    session.user = { ...user, role } as SessionState['user']
+    session.stage = 'ok'
+    session.csrf = 'csrf-1'
+    const fetchMock = stubApi({ 'GET /placement/passages': () => [200, []], 'GET /placement/items/gr-b1-07': () => [200, { id: 'gr-b1-07', versions: [item, old] }], ...routes })
+    const { loadAdminMessages } = await import('../src/admin/i18n')
+    await loadAdminMessages()
+    const View = (await import('../src/admin/views/PlacementItemView.vue')).default
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/admin/placement/items/:id', component: View }, { path: '/admin/placement', component: { template: '<div />' } }] })
+    await router.push('/admin/placement/items/gr-b1-07')
+    const wrapper = mount(View, { global: { plugins: [i18n, router] } })
+    await flushPromises()
+    return { wrapper, fetchMock }
+  }
+
+  it('previews the draft as the student sees it and shows counters and flags per version', async () => {
+    const { wrapper } = await mountItem('admin', {})
+    expect(wrapper.get('.preview .prompt').text()).toBe('If I ___ you, I would ask.')
+    expect(wrapper.get('.preview li.right').text()).toBe('were')
+    const text = wrapper.text()
+    expect(text).toContain('Editing the draft (version 2)')
+    expect(text).toContain('30%')
+    expect(text).toContain('too hard for its band')
+    expect(text).toContain('a wrong option beats the answer')
+  })
+
+  it('lets an admin approve, with the failed checks shown', async () => {
+    const { wrapper, fetchMock } = await mountItem('admin', {
+      'POST /placement/items/gr-b1-07/approve': () => [422, { detail: 'the item does not pass the checks', problems: ['two options are the same'] }],
+    })
+    const approve = wrapper.findAll('button').find((b) => b.text() === 'Approve version 2')!
+    await approve.trigger('click')
+    await flushPromises()
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith('/approve'))).toBe(true)
+    expect(wrapper.get('[role="alert"]').text()).toContain('two options are the same')
+  })
+
+  it('a curator edits drafts but cannot approve or retire', async () => {
+    const { wrapper } = await mountItem('curator', {})
+    const labels = wrapper.findAll('button').map((b) => b.text())
+    expect(labels).toContain('Save draft')
+    expect(labels.some((l) => l.startsWith('Approve'))).toBe(false)
+    expect(labels).not.toContain('Retire')
+  })
+})

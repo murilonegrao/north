@@ -12,6 +12,7 @@ same version.
 | `networkpolicy-egress.yaml` | only the worker reaches the internet (https, and SMTP on 465); the web pod reaches Postgres and DNS |
 | `api-keys.secret.example.yaml` | shape of the `north-api-keys` Secret, to seal with kubeseal (never commit it filled) |
 | `smtp.secret.example.yaml` | shape of the `north-smtp` Secret: the SMTP login of the sending mailbox (record 0007) |
+| `placement.secret.example.yaml` | shape of the `north-placement` Secret: the key that signs placement form tokens (record 0011) |
 
 Email (record 0007): the web process only queues messages in `email_outbox`; the worker sends
 them. Deliverability needs the sending domain's SPF, DKIM and DMARC records at the DNS provider.

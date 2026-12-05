@@ -1,10 +1,11 @@
-"""Validate the placement item bank (record 0008/T21, NFR-18).
+"""Validate the placement seed bank (records 0008/T21 and 0011, NFR-18).
 
 Run from the repository root:
 
     uv run --with jsonschema --with pyyaml python -I schema/validate_placement.py
 
-Checks every data/placement/items/*.yaml against schema/placement-item.schema.json, plus
+Checks every data/placement/seed/*.yaml (imported into the database by the placement.seed
+job; the database is the bank from then on, and approval in the admin runs the same item rules) against schema/placement-item.schema.json, plus
 rules a JSON Schema cannot express: ids unique across the bank, the id matches the skill
 and band, one bank_version everywhere, passages referenced by items exist, and every skill
 has at least 4 items per band (the scoring needs 70% of a band to pass it).
@@ -22,7 +23,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = json.loads((ROOT / "schema" / "placement-item.schema.json").read_text())
-ITEMS_DIR = ROOT / "data" / "placement" / "items"
+ITEMS_DIR = ROOT / "data" / "placement" / "seed"
 PREFIX = {"grammar": "gr", "vocabulary": "vo", "reading": "re", "listening": "li"}
 BANDS = ("A2", "B1", "B2", "C1")
 MIN_PER_BAND = 4

@@ -314,9 +314,10 @@
     "eyebrow": "Nivelamento de inglês · estimativa",
     "title": "Qual é o seu nível de inglês?",
     "lead": "{count} questões, cerca de {minutes} minutos. Você recebe uma faixa CEFR por habilidade e as faixas de nota de sete testes de inglês, tiradas da tabela oficial de cada um.",
-    "factSkills": "Esta versão testa gramática e vocabulário. Leitura e compreensão oral estão a caminho; escrita e fala não são testadas.",
+    "factSkills": "Esta versão testa gramática, vocabulário e leitura. Compreensão oral está a caminho; escrita e fala não são testadas.",
     "factEstimate": "O resultado é uma estimativa, não uma nota oficial.",
-    "factPrivate": "Suas respostas e seu resultado ficam neste navegador. Nada é enviado ao North.",
+    "factPrivate": "Suas respostas vão para o North só para serem corrigidas. Guardamos contagens anônimas por pergunta e nada sobre você. O resultado fica neste navegador.",
+    "factChanges": "As perguntas mudam a cada tentativa.",
     "start": "Começar o teste",
     "skill": {
       "grammar": "Gramática",
@@ -335,7 +336,7 @@
     "resultEyebrow": "Estimativa, não nota oficial",
     "resultTitle": "Nível estimado: {level}",
     "resultLabel": "Gramática, vocabulário, leitura e compreensão oral. Escrita e fala não foram testadas.",
-    "resultLabelPartial": "Só gramática e vocabulário. Leitura, compreensão oral, escrita e fala não foram testadas.",
+    "resultLabelNoListening": "Gramática, vocabulário e leitura. Compreensão oral, escrita e fala não foram testadas.",
     "bySkill": "Por habilidade",
     "up": "subiu de {level}",
     "down": "caiu de {level}",
@@ -351,7 +352,14 @@
     "noRanges": "Nenhum teste publica tabela para este nível.",
     "retake": "Fazer de novo",
     "export": "Exportar meus resultados (JSON)",
-    "review": "Revisar as {count} questões que você errou"
+    "review": "Revisar as {count} questões que você errou",
+    "aboutText": "Sobre o texto: {title}",
+    "loading": "Preparando o seu teste…",
+    "loadError": "Não foi possível carregar o teste agora. Verifique a conexão e tente de novo.",
+    "scoring": "Corrigindo as suas respostas…",
+    "scoreError": "Não foi possível corrigir as respostas agora. Elas continuam aqui; tente de novo.",
+    "expired": "Este teste ficou aberto por tempo demais e não pode mais ser corrigido. Faça um novo.",
+    "retry": "Tentar de novo"
   },
   "courses": {
     "pageTitle": "Cursos de inglês na Irlanda · North",

@@ -1,6 +1,6 @@
 # North placement test: grammar items (record 0008/T21).
 # Original items, written for North. Five per band; ids are never reused.
-bank_version: "0.1"
+bank_version: "0.2"
 skill: grammar
 items:
   - id: gr-a2-01

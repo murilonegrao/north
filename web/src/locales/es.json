@@ -314,9 +314,10 @@
     "eyebrow": "Nivel de inglés · estimación",
     "title": "¿Cuál es tu nivel de inglés?",
     "lead": "{count} preguntas, unos {minutes} minutos. Obtienes una banda MCER por destreza y los rangos de puntuación de siete exámenes de inglés, tomados de la tabla oficial de cada uno.",
-    "factSkills": "Esta versión evalúa gramática y vocabulario. Lectura y comprensión auditiva están en camino; la escritura y la expresión oral no se evalúan.",
+    "factSkills": "Esta versión evalúa gramática, vocabulario y lectura. La comprensión auditiva está en camino; la escritura y la expresión oral no se evalúan.",
     "factEstimate": "El resultado es una estimación, no una puntuación oficial.",
-    "factPrivate": "Tus respuestas y tu resultado se quedan en este navegador. No se envía nada a North.",
+    "factPrivate": "Tus respuestas se envían a North solo para corregirlas. Guardamos recuentos anónimos por pregunta y nada sobre ti. Tu resultado se queda en este navegador.",
+    "factChanges": "Las preguntas cambian en cada intento.",
     "start": "Empezar la prueba",
     "skill": {
       "grammar": "Gramática",
@@ -335,7 +336,7 @@
     "resultEyebrow": "Estimación, no puntuación oficial",
     "resultTitle": "Nivel estimado: {level}",
     "resultLabel": "Gramática, vocabulario, lectura y comprensión auditiva. No se evaluaron la escritura ni la expresión oral.",
-    "resultLabelPartial": "Solo gramática y vocabulario. No se evaluaron la lectura, la comprensión auditiva, la escritura ni la expresión oral.",
+    "resultLabelNoListening": "Gramática, vocabulario y lectura. No se evaluaron la comprensión auditiva, la escritura ni la expresión oral.",
     "bySkill": "Por destreza",
     "up": "subió desde {level}",
     "down": "bajó desde {level}",
@@ -351,7 +352,14 @@
     "noRanges": "Ningún examen publica una tabla para este nivel.",
     "retake": "Hacerla de nuevo",
     "export": "Exportar mis resultados (JSON)",
-    "review": "Revisar las {count} preguntas falladas"
+    "review": "Revisar las {count} preguntas falladas",
+    "aboutText": "Sobre el texto: {title}",
+    "loading": "Preparando tu prueba…",
+    "loadError": "No se pudo cargar la prueba ahora. Revisa tu conexión e inténtalo de nuevo.",
+    "scoring": "Corrigiendo tus respuestas…",
+    "scoreError": "No se pudieron corregir tus respuestas ahora. Siguen aquí; inténtalo de nuevo.",
+    "expired": "Esta prueba estuvo abierta demasiado tiempo y ya no se puede corregir. Haz una nueva.",
+    "retry": "Reintentar"
   },
   "courses": {
     "pageTitle": "Cursos de inglés en Irlanda · North",

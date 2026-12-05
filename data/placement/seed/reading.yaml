@@ -1,0 +1,233 @@
+# North placement test: reading items (record 0008/T21).
+# Original texts and items, written for North. One passage per band, four items each;
+# ids are never reused. Paragraphs in a passage are separated by a blank line.
+bank_version: "0.2"
+skill: reading
+passages:
+  - id: re-p01
+    band: A2
+    title: A note from the landlord
+    text: >
+      Hi Ana, welcome to the flat! Here are a few things you need to know.
+
+      The rubbish goes out on Tuesday night. Put the green bin outside the front
+      door, not the black one. The black one is collected on Fridays.
+
+      The heating comes on at 7 in the morning and goes off at 10 at night. If you
+      are cold, you can change the times on the small box in the kitchen.
+
+      Please don't use the washing machine after 11 pm, because the neighbours go
+      to bed early. My phone number is on the fridge. Send me a text if something
+      breaks.
+
+      Declan
+  - id: re-p02
+    band: B1
+    title: Evening classes this autumn
+    text: >
+      Riverside Community College starts its autumn evening classes on 14 September.
+      Most courses meet once a week for ten weeks, from 7 to 9 pm. This year there
+      are two new courses: Digital Photography for Beginners and Cooking on a Budget.
+
+      The photography course is always popular, so we recommend booking early.
+      Students need their own camera, although a phone with a good camera is fine
+      for the first four weeks. The cooking course costs a little more than the
+      others because all the ingredients are included.
+
+      Students who are unemployed or over 66 pay half price for any course, but they
+      must show proof when they register. You can register online or at the front
+      desk, which is open until 8 pm on weekdays. If a course has fewer than eight
+      students a week before it starts, it will be cancelled and you will get a full
+      refund.
+  - id: re-p03
+    band: B2
+    title: A charge for cars in the city centre
+    text: >
+      When the city council proposed a daily charge for private cars entering the
+      centre, the reaction was predictably divided. Shop owners warned that customers
+      would simply drive to out-of-town shopping centres instead, where parking is
+      free. Cycling groups, on the other hand, welcomed the plan, arguing that fewer
+      cars would make the streets safer and more pleasant.
+
+      The council's own study, published last month, suggests that both sides may be
+      partly right. In other cities that introduced similar schemes, traffic in the
+      centre fell by roughly a fifth within a year, and air quality improved
+      noticeably. However, small shops selling bulky goods, such as furniture, lost
+      business, while cafés and restaurants tended to gain.
+
+      The council has responded by proposing that the money raised should go
+      directly into public transport, and that delivery vehicles should be exempt
+      before 10 am. Critics say these changes do not go far enough, since many people
+      who live on the edge of the city have no realistic alternative to the car. A
+      final decision is expected in the spring, after a public consultation.
+  - id: re-p04
+    band: C1
+    title: The trouble with learning styles
+    text: >
+      Few ideas in education have proved as durable as the notion that each of us
+      learns best through a preferred channel: that some people are "visual
+      learners", others "auditory", and so on. The appeal is easy to understand. It
+      flatters our sense of individuality and offers teachers an apparently simple
+      recipe for success.
+
+      Yet when researchers have put the idea to a rigorous test, it has fared poorly.
+      The crucial question is not whether people report a preference (most happily
+      do) but whether teaching that matches the preference produces better results
+      than teaching that does not. Study after study has failed to find such an
+      effect. This is not to say that the way material is presented is irrelevant.
+      Some content is inherently visual: a map conveys geography far more
+      efficiently than a spoken description, whoever happens to be listening. What
+      matters, it seems, is fitting the format to the content rather than to the
+      learner.
+
+      Why, then, does the idea persist? Part of the answer may be that everyday
+      experience can never disprove it. A student who does well after a "visual"
+      lesson credits the method; one who struggles concludes that the lesson was not
+      visual enough. Beliefs that can absorb any outcome are remarkably hard to
+      dislodge, which is perhaps the most useful lesson the whole episode has to
+      offer.
+items:
+  - id: re-a2-01
+    band: A2
+    passage: re-p01
+    prompt: When should Ana put the green bin outside?
+    options: [On Tuesday night, On Friday morning, Every night, On Friday night]
+    answer: 0
+    explanation: '"The rubbish goes out on Tuesday night. Put the green bin outside."'
+    author: north
+    version: 1
+  - id: re-a2-02
+    band: A2
+    passage: re-p01
+    prompt: When is the heating on?
+    options: [All day and all night, From 7 am to 10 pm, Only at night, Only in the morning]
+    answer: 1
+    explanation: It "comes on at 7 in the morning and goes off at 10 at night".
+    author: north
+    version: 1
+  - id: re-a2-03
+    band: A2
+    passage: re-p01
+    prompt: Why shouldn't Ana use the washing machine after 11 pm?
+    options: [It is broken, It uses a lot of electricity, The neighbours go to bed early, Declan uses it at night]
+    answer: 2
+    explanation: '"Because the neighbours go to bed early."'
+    author: north
+    version: 1
+  - id: re-a2-04
+    band: A2
+    passage: re-p01
+    prompt: What should Ana do if something breaks?
+    options: [Talk to the neighbours, Send Declan a text message, Leave a note on the fridge, Change the times on the box]
+    answer: 1
+    explanation: '"Send me a text if something breaks." His number is on the fridge.'
+    author: north
+    version: 1
+  - id: re-b1-01
+    band: B1
+    passage: re-p02
+    prompt: What is new this year?
+    options: [Classes start in September, Two courses that were not offered before, Classes last two hours, You can register online]
+    answer: 1
+    explanation: '"This year there are two new courses." The other options are facts, not news.'
+    author: north
+    version: 1
+  - id: re-b1-02
+    band: B1
+    passage: re-p02
+    prompt: What can photography students use at the start of the course?
+    options: [Only a professional camera, A camera from the college, A phone with a good camera, No camera at all]
+    answer: 2
+    explanation: '"A phone with a good camera is fine for the first four weeks."'
+    author: north
+    version: 1
+  - id: re-b1-03
+    band: B1
+    passage: re-p02
+    prompt: Why does the cooking course cost more?
+    options: [It lasts longer, The food is included in the price, It has fewer students, It is the most popular course]
+    answer: 1
+    explanation: '"Because all the ingredients are included."'
+    author: north
+    version: 1
+  - id: re-b1-04
+    band: B1
+    passage: re-p02
+    prompt: What happens if too few people sign up for a course?
+    options: [It moves to another day, Each student pays more, It is cancelled and the money is returned, It becomes half price]
+    answer: 2
+    explanation: With fewer than eight students "it will be cancelled and you will get a full refund".
+    author: north
+    version: 1
+  - id: re-b2-01
+    band: B2
+    passage: re-p03
+    prompt: What does the council's study suggest?
+    options: [Shop owners invented the risks, Both supporters and opponents have a point, The charge failed in other cities, Cycling groups were wrong]
+    answer: 1
+    explanation: '"Both sides may be partly right": traffic and air improved, but some shops lost business.'
+    author: north
+    version: 1
+  - id: re-b2-02
+    band: B2
+    passage: re-p03
+    prompt: According to the study, which businesses tended to gain?
+    options: [Furniture shops, Out-of-town shopping centres, Cafés and restaurants, Delivery companies]
+    answer: 2
+    explanation: '"Cafés and restaurants tended to gain."'
+    author: north
+    version: 1
+  - id: re-b2-03
+    band: B2
+    passage: re-p03
+    prompt: Why do critics say the council's changes do not go far enough?
+    options: [The charge is too low, Some residents cannot easily stop using a car, Delivery vans will still pollute the centre, Public transport is already free]
+    answer: 1
+    explanation: People on the edge of the city "have no realistic alternative to the car".
+    author: north
+    version: 1
+  - id: re-b2-04
+    band: B2
+    passage: re-p03
+    prompt: In the text, "exempt" is closest in meaning to ___.
+    options: [charged extra, not required to pay, banned, given priority]
+    answer: 1
+    explanation: Delivery vehicles would not have to pay the charge before 10 am.
+    author: north
+    version: 1
+  - id: re-c1-01
+    band: C1
+    passage: re-p04
+    prompt: What is the writer's main point?
+    options: [People do not really have learning preferences, Matching teaching to a preferred style has not been shown to help, Visual teaching works better than spoken teaching, Teachers should ask students how they like to learn]
+    answer: 1
+    explanation: The writer accepts that people report preferences, but says matched teaching has not produced better results.
+    author: north
+    version: 1
+  - id: re-c1-02
+    band: C1
+    passage: re-p04
+    prompt: According to the writer, what is the key test of the idea?
+    options: [Whether people say they have a preferred style, Whether visual material is more popular, Whether matched teaching leads to better results, Whether teachers find the method easy to use]
+    answer: 2
+    explanation: '"The crucial question is not whether people report a preference but whether teaching that matches the preference produces better results."'
+    author: north
+    version: 1
+  - id: re-c1-03
+    band: C1
+    passage: re-p04
+    prompt: Why does the writer mention a map?
+    options: [To show that some content suits a particular format, To prove that most people are visual learners, To criticise spoken descriptions, To give an example of a failed study]
+    answer: 0
+    explanation: A map shows that the format should fit the content, whoever the learner is.
+    author: north
+    version: 1
+  - id: re-c1-04
+    band: C1
+    passage: re-p04
+    prompt: Why, according to the writer, does the belief survive?
+    options: [Early research supported it, Schools are required to use it, People read any outcome as support for it, Students rarely notice how they are taught]
+    answer: 2
+    explanation: Success is credited to the method and failure to not using it enough, so no result can disprove it.
+    author: north
+    version: 1

@@ -40,6 +40,7 @@
 .admin input[type='password'],
 .admin input[type='email'],
 .admin input[type='file'],
+.admin textarea,
 .admin select {
   inline-size: 100%;
   padding-block: 0.5rem;
@@ -50,6 +51,7 @@
   border-radius: var(--radius);
   font: inherit;
 }
+.admin input[type='radio'],
 .admin input[type='checkbox'] {
   accent-color: var(--accent);
 }

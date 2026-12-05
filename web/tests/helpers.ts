@@ -29,8 +29,8 @@ export function makeRouter() {
 
 /** Route fetch('/api/...') to the fictitious mock API. */
 export function stubFetchWithMock() {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const result = handleMockRequest(String(input))
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const result = handleMockRequest(String(input), typeof init?.body === 'string' ? JSON.parse(init.body) : undefined)
     if (!result) throw new TypeError('unexpected request')
     return new Response(JSON.stringify(result.body), { status: result.status, headers: { 'Content-Type': 'application/json' } })
   })

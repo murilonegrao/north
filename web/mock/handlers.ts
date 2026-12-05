@@ -1,6 +1,7 @@
 // A tiny in-memory implementation of API contract v0.4 over the fictitious fixtures.
 // Used by the Vite dev middleware (`npm run dev:mock`) and by the tests.
 import type { CourseSummary, ProgramSummary } from '../src/api/types.ts'
+import { mockForm, mockScore } from './placement.ts'
 import { FIXTURE_COURSE_DETAILS, FIXTURE_COURSES, FIXTURE_DETAILS, FIXTURE_PROGRAMS, FIXTURE_SOURCES } from './fixtures.ts'
 
 export interface MockResponse {
@@ -219,10 +220,13 @@ function facets(state: string | null) {
   }
 }
 
-export function handleMockRequest(rawUrl: string): MockResponse | null {
+export function handleMockRequest(rawUrl: string, body?: unknown): MockResponse | null {
   const url = new URL(rawUrl, 'http://mock.local')
   const path = url.pathname.replace(/\/+$/, '')
   const p = url.searchParams
+
+  if (path === '/api/placement/form') return mockForm()
+  if (path === '/api/placement/score') return mockScore(body)
 
   if (path === '/api/health') return { status: 200, body: { status: 'ok', version: 'mock' } }
   if (path === '/api/sources') {

@@ -314,9 +314,10 @@
     "eyebrow": "英语分级 · 估算",
     "title": "你的英语水平如何？",
     "lead": "共 {count} 题，约 {minutes} 分钟。你将得到每项技能的 CEFR 等级，以及七种英语考试的对应分数段，均取自各考试机构的官方对照表。",
-    "factSkills": "本版本测试语法和词汇。阅读和听力即将推出；不测试写作和口语。",
+    "factSkills": "本版本测试语法、词汇和阅读。听力即将推出；不测试写作和口语。",
     "factEstimate": "结果是估算，不是官方成绩。",
-    "factPrivate": "你的答案和结果只保存在本浏览器中，不会发送给 North。",
+    "factPrivate": "你的答案发送给 North 仅用于评分。我们只保留每道题的匿名统计，不保存任何关于你的信息。结果只保存在此浏览器中。",
+    "factChanges": "每次测试的题目都不同。",
     "start": "开始测试",
     "skill": {
       "grammar": "语法",
@@ -335,7 +336,7 @@
     "resultEyebrow": "估算，非官方成绩",
     "resultTitle": "估算等级：{level}",
     "resultLabel": "测试了语法、词汇、阅读和听力。未测试写作和口语。",
-    "resultLabelPartial": "仅测试了语法和词汇。未测试阅读、听力、写作和口语。",
+    "resultLabelNoListening": "语法、词汇和阅读。未测试听力、写作和口语。",
     "bySkill": "各项技能",
     "up": "较上次 {level} 提升",
     "down": "较上次 {level} 下降",
@@ -351,7 +352,14 @@
     "noRanges": "没有考试公布此等级的对照表。",
     "retake": "再测一次",
     "export": "导出我的结果（JSON）",
-    "review": "查看答错的 {count} 道题"
+    "review": "查看答错的 {count} 道题",
+    "aboutText": "关于文章：{title}",
+    "loading": "正在准备测试…",
+    "loadError": "目前无法加载测试。请检查网络连接后重试。",
+    "scoring": "正在为你的答案评分…",
+    "scoreError": "目前无法为你的答案评分。答案仍保留在此页面，请重试。",
+    "expired": "此测试打开时间过长，已无法评分。请重新开始一次测试。",
+    "retry": "重试"
   },
   "courses": {
     "pageTitle": "爱尔兰英语课程 · North",

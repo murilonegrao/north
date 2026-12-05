@@ -10,8 +10,7 @@ COPY web/package.json web/package-lock.json web/.npmrc ./
 # No install scripts: dependencies run no code at install time.
 RUN npm ci --ignore-scripts
 COPY web ./
-# The placement test bundles its item bank and the CEFR test tables (record 0008/T21).
-COPY data/placement /data/placement
+# The placement test bundles the CEFR test tables (BR-20); its items come from the API (0011).
 COPY data/reference/cefr_test_mappings.csv /data/reference/cefr_test_mappings.csv
 RUN npm run build
 
@@ -30,6 +29,8 @@ RUN uv sync --frozen --no-dev
 # Reference files the loaders read (CIP -> ISCED-F map, DHS STEM list parsed from the PDF);
 # the worker runs "Download and load" from the admin without any file copied by hand.
 COPY data/reference ./data/reference
+# The placement seed bank, read by the placement.seed job (record 0011/S1).
+COPY data/placement/seed ./data/placement/seed
 COPY --from=web /web/dist ./web/dist
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin north \

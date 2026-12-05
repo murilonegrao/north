@@ -107,3 +107,52 @@ export interface AuditRow {
   detail: Record<string, unknown>
   ip: string | null
 }
+
+// Placement bank (record 0011, FR-40)
+export type PlacementSkill = 'grammar' | 'vocabulary' | 'reading' | 'listening'
+export type PlacementBand = 'A2' | 'B1' | 'B2' | 'C1'
+export type PlacementStatus = 'draft' | 'approved' | 'retired'
+export type PlacementFlag = 'too_hard_for_band' | 'too_easy_for_band' | 'no_rise_with_level' | 'distractor_beats_answer'
+
+export interface PlacementStats {
+  served: number
+  answered: number
+  correct: number
+  skipped: number
+  picks: number[]
+  by_level: Record<string, { answered: number; correct: number }>
+  flags: PlacementFlag[]
+}
+
+export interface PlacementItem {
+  id: string
+  version: number
+  skill: PlacementSkill
+  band: PlacementBand
+  passage_id: string | null
+  prompt: string
+  options: string[]
+  answer: number
+  explanation: string
+  author: string
+  status: PlacementStatus
+  created_at: string
+  approved_at: string | null
+  stats: PlacementStats
+}
+
+export interface PlacementPassage {
+  id: string
+  skill: 'reading' | 'listening'
+  band: PlacementBand
+  title: string
+  text: string
+  audio_file: string | null
+  voice: string | null
+  speed: number | null
+  status: PlacementStatus
+  version: number
+  created_at: string
+  approved_at: string | null
+  approved_items?: number
+}

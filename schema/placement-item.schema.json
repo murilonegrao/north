@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://north.harpia.info/schema/placement-item.schema.json",
   "title": "North placement test: one skill file of the item bank",
-  "description": "Record 0008/T21. One YAML file per skill in data/placement/items/. Items are original (NFR-18): never copied from a test owner or from the CEFR descriptors (T24).",
+  "description": "Records 0008/T21 and 0011. One YAML file per skill in data/placement/seed/, imported into the database by the placement.seed job. Items are original (NFR-18): never copied from a test owner or from the CEFR descriptors (T24).",
   "type": "object",
   "additionalProperties": false,
   "required": ["bank_version", "skill", "items"],

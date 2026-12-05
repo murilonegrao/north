@@ -13,7 +13,8 @@
     "forgot": "Forgot password",
     "reset": "New password",
     "verifyEmail": "Confirm email",
-    "providers": "Providers"
+    "providers": "Providers",
+    "placement": "Placement bank"
   },
   "nav": {
     "main": "Admin",
@@ -26,7 +27,8 @@
     "logout": "Sign out",
     "site": "Public site",
     "language": "Language",
-    "providers": "Providers"
+    "providers": "Providers",
+    "placement": "Placement"
   },
   "common": {
     "loading": "Loading…",
@@ -287,5 +289,72 @@
     "contacts": "Contacts",
     "show": "Show contacts ({n})",
     "hide": "Hide"
+  },
+  "placement": {
+    "heading": "Placement bank",
+    "help": "Items of the English placement test. Curators write and edit drafts; an admin approves them, which runs the bank checks. Editing an approved item makes a new version; the old one is retired when the new one is approved. Counters are anonymous.",
+    "summary": "Approved items per band",
+    "emptyBank": "The bank is empty. Run the job “Import the placement seed bank” once.",
+    "skill": "Skill",
+    "skills": {
+      "grammar": "Grammar",
+      "vocabulary": "Vocabulary",
+      "reading": "Reading",
+      "listening": "Listening"
+    },
+    "band": "Band",
+    "status": "Status",
+    "statuses": {
+      "draft": "draft",
+      "approved": "approved",
+      "retired": "retired"
+    },
+    "items": "Items",
+    "newItem": "New item",
+    "onlyFlagged": "Only flagged for review",
+    "item": "Item",
+    "prompt": "Question",
+    "served": "Served",
+    "answered": "Answered",
+    "correct": "Correct",
+    "skipped": "Skipped",
+    "flags": "Review",
+    "flag": {
+      "too_hard_for_band": "too hard for its band",
+      "too_easy_for_band": "too easy for its band",
+      "no_rise_with_level": "higher levels do no better",
+      "distractor_beats_answer": "a wrong option beats the answer"
+    },
+    "passages": "Passages",
+    "newPassage": "New passage",
+    "passage": "Passage",
+    "title": "Title",
+    "approvedItems": "Approved items",
+    "saved": "Saved.",
+    "done": "Done.",
+    "retireConfirm": "Retire {id} version {version}? It leaves the draw; its counters are kept.",
+    "editingDraft": "Editing the draft (version {version}). It enters the draw once an admin approves it.",
+    "editingApproved": "Saving makes a draft of a new version; the approved version stays in the draw until the new one is approved.",
+    "promptHelp": "Write a gap as ___. Items are original: never copied from a test owner or the CEFR descriptors.",
+    "options": "Options (mark the right one)",
+    "isAnswer": "Option {n} is the answer",
+    "option": "Option {n}",
+    "answerHelp": "Four different options; exactly one is right.",
+    "explanation": "Explanation (shown after the test, in English)",
+    "saveDraft": "Save draft",
+    "newVersion": "Save as a new version (draft)",
+    "approve": "Approve version {version}",
+    "preview": "As the student sees it",
+    "versions": "Versions and counters",
+    "picks": "Picks per option",
+    "retire": "Retire",
+    "statsHelp": "Columns <A2 to C1: correct rate by the overall band of the form the answer came from (answers in brackets). Flags appear after 30 answers.",
+    "notFound": "No such passage.",
+    "correctConfirm": "This passage is approved and in use. Save the correction as a new version?",
+    "retirePassageConfirm": "Retire this passage? Its items leave the draw too.",
+    "text": "Text",
+    "textHelp": "One paragraph per line.",
+    "save": "Save",
+    "approvePassage": "Approve passage"
   }
 }

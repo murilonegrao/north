@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     mail_from: str | None = None
     mail_reply_to: str | None = None
 
+    # ---- Placement test (record 0011). Signs the stateless form token; any long random
+    # string. Unset: a per-process secret (forms fail to score after a restart).
+    placement_secret: str | None = None
+
     def mail_configured(self) -> bool:
         return bool(self.smtp_host and self.mail_from)
 

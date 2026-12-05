@@ -976,6 +976,8 @@ erDiagram
   programs ||--o{ program_identifiers : "identified by"
   accounts ||--o{ curation_slices : "created"
   institutions ||--o{ institution_contacts : "private contacts"
+  placement_passages ||--o{ placement_items : "read by"
+  placement_items ||--|| placement_item_stats : "counted in"
   localities ||--o{ rent_benchmarks : "has"
   source_files ||--o{ rent_benchmarks : "source"
   programs ||--o{ program_classifications : "classified"
@@ -1218,6 +1220,45 @@ erDiagram
     text phone
     timestamptz seen_at
   }
+  placement_passages {
+    text id PK "re-p01"
+    text skill "reading, listening"
+    text band "A2, B1, B2, C1"
+    text title
+    text text
+    text audio_file "listening only"
+    text voice
+    numeric speed
+    text status "draft, approved, retired"
+    int version "bumped by an admin correction"
+    timestamptz created_at
+    timestamptz approved_at
+  }
+  placement_items {
+    text id PK "gr-b1-03"
+    int version PK
+    text skill
+    text band
+    text passage_id FK
+    text prompt
+    jsonb options "four strings"
+    int answer "0-3"
+    text explanation
+    text author "role or handle, never a name"
+    text status "draft, approved, retired"
+    timestamptz created_at
+    timestamptz approved_at
+  }
+  placement_item_stats {
+    text item_id PK
+    int version PK
+    int served
+    int answered
+    int correct
+    int skipped
+    int pick_0_to_3 "one column per option"
+    int answered_and_correct_per_level "below_a2, a2, b1, b2, c1"
+  }
   curation_slices {
     bigint id PK
     text name UK
@@ -1239,6 +1280,7 @@ erDiagram
 - **Round 3** (record 0008): `programs.kind` and `programs.level` are indexed for the listing (NFR-02 over about 280,000 programs). `program_identifiers` has a unique constraint on `(scheme, value)`; Irish ingestion matches ILEP and TrustEd rows by these refs and by `institution_identifiers.ie_provider_no`. ILEP contact names, emails and phones are dropped at read time and stored nowhere. `rent_benchmarks.period` replaces `fiscal_year` (HUD `FY2027`, CSO `2025Q4`); unique on `(locality_id, source, period, bedrooms)`. `subdivisions.coverage_status` is superseded by per-slice coverage computed from `curation_slices`.
 - `field_changes` stores the full `VerifiedValue`, before and after. This is FR-09 and serves as the audit trail.
 - **Uploads and idempotency** (R4, NFR-03): unique constraint on `source_files(source, sha256)`; the bytes are on the upload volume at `storage_path` (§6). Each IPEDS file records its own year in `file_version` (K6). `ingestion_runs.source_file_id` points to the file; a partial unique index on `ingestion_runs(source_file_id) WHERE status = 'succeeded'` stops the same file from being ingested twice, while a failed run can be repeated.
+- **Placement bank** (record 0011): `placement_items` is keyed on `(id, version)`; partial unique indexes allow one `approved` and one `draft` version per id. Editing an approved item adds a draft of version n+1; approving it retires version n. Nothing is deleted. `placement_item_stats` holds anonymous counters per item version (served, answered, correct, skipped, picks per option, answered and correct per overall band of the form: `answered_a2`, `correct_a2`… `correct_below_a2`), updated in one statement per form; never a row per person. Review flags are computed on read (`domain/placement/flags.py`).
 - **Personal data** (NFR-10, 0002/A16): DAPIP contact names, phones and emails are never stored in any table. Correspondence used as a source (R13) is stored outside the public tables; `VerifiedValue.evidence` never holds names or email addresses.
 
 ---

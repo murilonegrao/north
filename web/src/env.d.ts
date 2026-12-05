@@ -6,8 +6,3 @@ declare module '*.vue' {
   export default component
 }
 
-// YAML files are turned into JSON modules at build time (vite.config.ts, plugin north-yaml).
-declare module '*.yaml' {
-  const data: unknown
-  export default data
-}

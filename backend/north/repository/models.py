@@ -22,9 +22,11 @@ from typing import Any, ClassVar
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     MetaData,
@@ -477,3 +479,93 @@ class Schedule(Base):
     paused: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     next_run_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
     last_job_id: Mapped[int | None] = mapped_column(BigInteger)
+
+
+# ------------------------------------------------------------------------- placement bank
+# Record 0011: the item bank in the database, versioned, with anonymous counters per item
+# version. Editing an approved item makes a new version (a draft until approved); the old
+# version is retired when the new one is approved. Nothing is deleted.
+
+PLACEMENT_STATUSES = "status in ('draft', 'approved', 'retired')"
+PLACEMENT_BANDS = "band in ('A2', 'B1', 'B2', 'C1')"
+
+
+class PlacementPassage(Base):
+    __tablename__ = "placement_passages"
+    __table_args__ = (CheckConstraint(PLACEMENT_STATUSES, name="status"),
+                      CheckConstraint(PLACEMENT_BANDS, name="band"),
+                      CheckConstraint("skill in ('reading', 'listening')", name="skill"))
+    id: Mapped[str] = mapped_column(Text, primary_key=True)  # re-p01
+    skill: Mapped[str] = mapped_column(Text)
+    band: Mapped[str] = mapped_column(Text)
+    title: Mapped[str] = mapped_column(Text)
+    text: Mapped[str] = mapped_column(Text)
+    audio_file: Mapped[str | None] = mapped_column(Text)
+    voice: Mapped[str | None] = mapped_column(Text)
+    speed: Mapped[float | None] = mapped_column(Numeric(3, 2))
+    status: Mapped[str] = mapped_column(Text, server_default="draft")
+    # Bumped when an approved passage is corrected in place (admin only, audited).
+    version: Mapped[int] = mapped_column(Integer, server_default="1")
+    created_at: Mapped[dt.datetime] = _now()
+    approved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PlacementItem(Base):
+    __tablename__ = "placement_items"
+    __table_args__ = (
+        CheckConstraint(PLACEMENT_STATUSES, name="status"),
+        CheckConstraint(PLACEMENT_BANDS, name="band"),
+        CheckConstraint("skill in ('grammar', 'vocabulary', 'reading', 'listening')",
+                        name="skill"),
+        CheckConstraint("answer between 0 and 3", name="answer"),
+        Index("ix_placement_items_status_skill_band", "status", "skill", "band"),
+        # At most one approved and one draft version of an item at a time.
+        Index("uq_placement_items_approved", "id", unique=True,
+              postgresql_where=text("status = 'approved'")),
+        Index("uq_placement_items_draft", "id", unique=True,
+              postgresql_where=text("status = 'draft'")),
+    )
+    id: Mapped[str] = mapped_column(Text, primary_key=True)  # gr-b1-03
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    skill: Mapped[str] = mapped_column(Text)
+    band: Mapped[str] = mapped_column(Text)
+    passage_id: Mapped[str | None] = mapped_column(ForeignKey("placement_passages.id"),
+                                                   index=True)
+    prompt: Mapped[str] = mapped_column(Text)
+    options: Mapped[list[Any]] = mapped_column()
+    answer: Mapped[int] = mapped_column(Integer)
+    explanation: Mapped[str] = mapped_column(Text)
+    # A role or project handle, never a person's name.
+    author: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="draft")
+    created_at: Mapped[dt.datetime] = _now()
+    approved_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PlacementItemStat(Base):
+    """Anonymous counters per item version (record 0011/S4): never a row per person. The
+    per-band columns are keyed by the overall band of the form the answer came from."""
+
+    __tablename__ = "placement_item_stats"
+    __table_args__ = (ForeignKeyConstraint(["item_id", "version"],
+                                           ["placement_items.id", "placement_items.version"]),)
+    item_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    served: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct: Mapped[int] = mapped_column(Integer, server_default="0")
+    skipped: Mapped[int] = mapped_column(Integer, server_default="0")
+    pick_0: Mapped[int] = mapped_column(Integer, server_default="0")
+    pick_1: Mapped[int] = mapped_column(Integer, server_default="0")
+    pick_2: Mapped[int] = mapped_column(Integer, server_default="0")
+    pick_3: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered_below_a2: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct_below_a2: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered_a2: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct_a2: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered_b1: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct_b1: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered_b2: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct_b2: Mapped[int] = mapped_column(Integer, server_default="0")
+    answered_c1: Mapped[int] = mapped_column(Integer, server_default="0")
+    correct_c1: Mapped[int] = mapped_column(Integer, server_default="0")

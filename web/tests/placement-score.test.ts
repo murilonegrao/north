@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BANK_VERSION, MAPPINGS, SECTIONS } from '../src/placement/bank'
+import { MOCK_BANK } from '../mock/placement'
+import { MAPPINGS } from '../src/placement/bank'
 import { overallLevel, rangesFor, skillBand, tally, TOEFL_LEGACY_END } from '../src/placement/score'
 
 describe('skillBand (FR-29)', () => {
@@ -82,16 +83,12 @@ describe('official ranges (BR-20)', () => {
   })
 })
 
-describe('item bank', () => {
-  it('loads every section with one bank version', () => {
-    expect(SECTIONS.map((s) => s.skill)).toEqual(['grammar', 'vocabulary'])
-    expect(new Set(SECTIONS.map((s) => s.bank_version))).toEqual(new Set([BANK_VERSION]))
-  })
-
+describe('mock bank', () => {
   it('a perfect run reaches C1 in every section', () => {
-    for (const s of SECTIONS) {
-      const answers = Object.fromEntries(s.items.map((i) => [i.id, i.answer]))
-      expect(skillBand(tally(s.items, answers))).toBe('C1')
+    for (const skill of ['grammar', 'vocabulary', 'reading'] as const) {
+      const items = MOCK_BANK.filter((i) => i.skill === skill)
+      const answers = Object.fromEntries(items.map((i) => [i.id, i.answer]))
+      expect(skillBand(tally(items, answers))).toBe('C1')
     }
   })
 })

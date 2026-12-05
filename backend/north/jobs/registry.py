@@ -1,7 +1,8 @@
 """Job kinds and schedules, declared in code by country modules (P8: the core names none).
 
-Each module listed in PLUGINS exposes `KINDS` (list of JobKind), `SCHEDULES` (list of
-ScheduleSpec) and `overview(session) -> dict`. Kinds run in the worker; the web process
+Each module listed in PLUGINS exposes `KINDS` (list of JobKind) and `SCHEDULES` (list of
+ScheduleSpec); a country module also has `COUNTRY`, `UPLOAD_KIND` and
+`overview(session) -> dict`. Kinds run in the worker; the web process
 imports them only to list and validate them, so heavy imports stay inside `run`.
 """
 
@@ -18,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from north.jobs.context import JobContext
 
-PLUGINS = ("north.ingest.us.jobs", "north.ingest.ie.jobs")
+PLUGINS = ("north.ingest.us.jobs", "north.ingest.ie.jobs", "north.placement.jobs")
 
 
 @dataclass(frozen=True)
@@ -81,9 +82,9 @@ def schedules() -> list[ScheduleSpec]:
 
 
 def overview(session: Any) -> dict[str, Any]:
-    return {p.COUNTRY: p.overview(session) for p in plugins()}
+    return {p.COUNTRY: p.overview(session) for p in plugins() if hasattr(p, "COUNTRY")}
 
 
 def upload_kind() -> dict[str, str]:
     """Country code -> name of the kind that accepts an uploaded file."""
-    return {p.COUNTRY: p.UPLOAD_KIND for p in plugins()}
+    return {p.COUNTRY: p.UPLOAD_KIND for p in plugins() if hasattr(p, "COUNTRY")}

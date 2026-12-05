@@ -311,9 +311,10 @@
     "eyebrow": "English placement · estimate",
     "title": "What is your English level?",
     "lead": "{count} questions, about {minutes} minutes. You get a CEFR band per skill and the score ranges of seven English tests, taken from each test owner's official table.",
-    "factSkills": "This version tests grammar and vocabulary. Reading and listening are on the way; writing and speaking are not tested.",
+    "factSkills": "This version tests grammar, vocabulary and reading. Listening is on the way; writing and speaking are not tested.",
     "factEstimate": "The result is an estimate, not an official score.",
-    "factPrivate": "Your answers and your result stay in this browser. Nothing is sent to North.",
+    "factPrivate": "Your answers are sent to North only to be scored. We keep anonymous counts per question and nothing about you. Your result stays in this browser.",
+    "factChanges": "The questions change on each attempt.",
     "start": "Start the test",
     "skill": {
       "grammar": "Grammar",
@@ -332,7 +333,7 @@
     "resultEyebrow": "Estimate, not an official score",
     "resultTitle": "Estimated level: {level}",
     "resultLabel": "Grammar, vocabulary, reading and listening. Writing and speaking were not tested.",
-    "resultLabelPartial": "Grammar and vocabulary only. Reading, listening, writing and speaking were not tested.",
+    "resultLabelNoListening": "Grammar, vocabulary and reading. Listening, writing and speaking were not tested.",
     "bySkill": "By skill",
     "up": "up from {level}",
     "down": "down from {level}",
@@ -348,7 +349,14 @@
     "noRanges": "No test publishes a table for this level.",
     "retake": "Take it again",
     "export": "Export my results (JSON)",
-    "review": "Review the {count} questions you missed"
+    "review": "Review the {count} questions you missed",
+    "aboutText": "About the text: {title}",
+    "loading": "Preparing your test…",
+    "loadError": "The test could not be loaded right now. Check your connection and try again.",
+    "scoring": "Scoring your answers…",
+    "scoreError": "Your answers could not be scored right now. They are still here; try again.",
+    "expired": "This test was open for too long and can no longer be scored. Take a new one.",
+    "retry": "Try again"
   },
   "courses": {
     "pageTitle": "English courses in Ireland · North",

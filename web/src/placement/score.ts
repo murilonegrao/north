@@ -1,5 +1,6 @@
-// Placement test scoring (record 0008, FR-29, BR-19, BR-20). Pure functions, no I/O:
-// the result is computed and kept in the browser and never sent to the server.
+// Placement test scoring rule (record 0008, FR-29) and the official test ranges (BR-20). Pure
+// functions, no I/O. Since record 0011 the server scores the form with the same rule
+// (backend/north/domain/placement/scoring.py); the mock API and the tests use this copy.
 
 export const BANDS = ['A2', 'B1', 'B2', 'C1'] as const
 export type Band = (typeof BANDS)[number]

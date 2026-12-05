@@ -16,7 +16,8 @@
     "forgot": "Esqueci a senha",
     "reset": "Nova senha",
     "verifyEmail": "Confirmar email",
-    "providers": "Instituições"
+    "providers": "Instituições",
+    "placement": "Teste de nível"
   },
   "nav": {
     "main": "Admin",
@@ -29,7 +30,8 @@
     "logout": "Sair",
     "site": "Site público",
     "language": "Idioma",
-    "providers": "Instituições"
+    "providers": "Instituições",
+    "placement": "Teste de nível"
   },
   "common": {
     "loading": "Carregando…",
@@ -290,5 +292,72 @@
     "contacts": "Contatos",
     "show": "Mostrar contatos ({n})",
     "hide": "Ocultar"
+  },
+  "placement": {
+    "heading": "Banco do teste de nível",
+    "help": "Itens do teste de nível de inglês. Curadores escrevem e editam rascunhos; um admin aprova, e a aprovação roda as verificações do banco. Editar um item aprovado cria uma nova versão; a antiga é aposentada quando a nova é aprovada. Os contadores são anônimos.",
+    "summary": "Itens aprovados por nível",
+    "emptyBank": "O banco está vazio. Rode uma vez o job “Import the placement seed bank”.",
+    "skill": "Habilidade",
+    "skills": {
+      "grammar": "Gramática",
+      "vocabulary": "Vocabulário",
+      "reading": "Leitura",
+      "listening": "Compreensão oral"
+    },
+    "band": "Nível",
+    "status": "Situação",
+    "statuses": {
+      "draft": "rascunho",
+      "approved": "aprovado",
+      "retired": "aposentado"
+    },
+    "items": "Itens",
+    "newItem": "Novo item",
+    "onlyFlagged": "Só os marcados para revisão",
+    "item": "Item",
+    "prompt": "Pergunta",
+    "served": "Sorteado",
+    "answered": "Respondido",
+    "correct": "Acertos",
+    "skipped": "Pulado",
+    "flags": "Revisão",
+    "flag": {
+      "too_hard_for_band": "difícil demais para o nível",
+      "too_easy_for_band": "fácil demais para o nível",
+      "no_rise_with_level": "níveis mais altos não acertam mais",
+      "distractor_beats_answer": "uma opção errada ganha da certa"
+    },
+    "passages": "Textos",
+    "newPassage": "Novo texto",
+    "passage": "Texto",
+    "title": "Título",
+    "approvedItems": "Itens aprovados",
+    "saved": "Salvo.",
+    "done": "Feito.",
+    "retireConfirm": "Aposentar {id} versão {version}? Sai do sorteio; os contadores ficam guardados.",
+    "editingDraft": "Editando o rascunho (versão {version}). Entra no sorteio quando um admin aprovar.",
+    "editingApproved": "Salvar cria um rascunho de nova versão; a versão aprovada continua no sorteio até a nova ser aprovada.",
+    "promptHelp": "Escreva a lacuna como ___. Os itens são originais: nunca copiados de uma prova ou dos descritores do CEFR.",
+    "options": "Opções (marque a certa)",
+    "isAnswer": "A opção {n} é a resposta",
+    "option": "Opção {n}",
+    "answerHelp": "Quatro opções diferentes; só uma certa.",
+    "explanation": "Explicação (mostrada depois do teste, em inglês)",
+    "saveDraft": "Salvar rascunho",
+    "newVersion": "Salvar como nova versão (rascunho)",
+    "approve": "Aprovar versão {version}",
+    "preview": "Como o aluno vê",
+    "versions": "Versões e contadores",
+    "picks": "Escolhas por opção",
+    "retire": "Aposentar",
+    "statsHelp": "Colunas <A2 a C1: taxa de acerto pelo nível geral do formulário de onde veio a resposta (respostas entre parênteses). As marcações aparecem depois de 30 respostas.",
+    "notFound": "Texto não encontrado.",
+    "correctConfirm": "Este texto está aprovado e em uso. Salvar a correção como nova versão?",
+    "retirePassageConfirm": "Aposentar este texto? Os itens dele também saem do sorteio.",
+    "text": "Texto",
+    "textHelp": "Um parágrafo por linha.",
+    "save": "Salvar",
+    "approvePassage": "Aprovar texto"
   }
 }

@@ -1,6 +1,6 @@
 # North placement test: vocabulary items (record 0008/T21).
 # Original items, written for North. Four per band; ids are never reused.
-bank_version: "0.1"
+bank_version: "0.2"
 skill: vocabulary
 items:
   - id: vo-a2-01

@@ -24,7 +24,7 @@ export const router = createRouter({
       meta: { titleKey: 'programs.pageTitle', descriptionKey: 'programs.pageDescription' },
     },
     {
-      // English placement test (record 0008, FR-28): its own chunk, with the item bank inside.
+      // English placement test (record 0008, FR-28): its own chunk; the form comes from the API.
       path: `/:lang(${prefixes})/placement`,
       name: 'placement',
       component: () => import('./views/PlacementView.vue'),
@@ -68,6 +68,10 @@ export const router = createRouter({
         { path: 'users', name: 'admin-users', component: () => import('./admin/views/UsersView.vue'), meta: { titleKey: 'admin.title.users', minRole: 'admin' } },
         // Private contacts of institutions (record 0009): admin only, each read audited.
         { path: 'providers', name: 'admin-providers', component: () => import('./admin/views/ProvidersView.vue'), meta: { titleKey: 'admin.title.providers', minRole: 'admin' } },
+        // Placement item bank (record 0011): curators write drafts, admins approve.
+        { path: 'placement', name: 'admin-placement', component: () => import('./admin/views/PlacementItemsView.vue'), meta: { titleKey: 'admin.title.placement', minRole: 'curator' } },
+        { path: 'placement/items/:id', name: 'admin-placement-item', component: () => import('./admin/views/PlacementItemView.vue'), meta: { titleKey: 'admin.title.placement', minRole: 'curator' } },
+        { path: 'placement/passages/:id', name: 'admin-placement-passage', component: () => import('./admin/views/PlacementPassageView.vue'), meta: { titleKey: 'admin.title.placement', minRole: 'curator' } },
         { path: 'audit', name: 'admin-audit', component: () => import('./admin/views/AuditView.vue'), meta: { titleKey: 'admin.title.audit', minRole: 'admin' } },
         { path: 'account', name: 'admin-account', component: () => import('./admin/views/AccountView.vue'), meta: { titleKey: 'admin.title.account' } },
         { path: ':rest(.*)*', redirect: '/admin' },
