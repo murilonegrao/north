@@ -61,7 +61,7 @@ Compare the standardised Rent Index for Q1 2026, new tenancies, houses, Dublin: 
 
 ## Licence
 
-- CSO PxStat data: the data.gov.ie listing for RIA02 says **Creative Commons Attribution 4.0**. The JSON-stat file names RTB as copyright holder. **Not checked on the CSO site itself.** Before ingesting, confirm on the dataset page and cite "Residential Tenancies Board (RTB), via CSO PxStat".
+- CSO PxStat data: the data.gov.ie listing for RIA02 says **Creative Commons Attribution 4.0**. The JSON-stat file names RTB as copyright holder. data.gov.ie lists RIQ02 itself under the same licence (checked 2026-11-22). **Not checked on the CSO site itself.** Cite "Residential Tenancies Board (RTB), via CSO PxStat".
 - RTB PDFs and XLSX: no licence statement was found on the data page. Treat them as "official, attribution required" until confirmed.
 
 ## Campus → rent locality
@@ -72,7 +72,11 @@ There are no codes in RIQ02, so the join is by label:
 2. **By town** (e.g. "Maynooth, Kildare" for Maynooth University). More precise, but often null. Fall back to the county when the cell is null.
 3. **By LEA:** only possible with the standardised Rent Index, and only for all bedrooms. To use it, scale the LEA all-bedroom figure by the regional bedroom ratio from Figures 12 and 13. That is an estimate of ours, not an official value, so it would be `reported_by_program`-grade or lower, not `confirmed_official`.
 
-## Proposed mapping (proposal, not in the UML)
+## Implemented (`ie.rent`)
+
+The worker job `ie.rent` (weekly schedule `ie-rent-weekly`) downloads the whole cube, keeps it as `<raw>/ie/riq02/RIQ02.json` and loads the latest quarter that has values into `rent_benchmarks`: `source = cso_riq02`, locality scheme `ie_cso_riq02` with the label as code, and the 26 county rows also on the `ie_county` locality. This replaces the mapping proposed below.
+
+## Proposed mapping (superseded, see above)
 
 The US proposal in `hud-fmr.md` already defines `rent_benchmarks`. The Irish rows would fit it:
 

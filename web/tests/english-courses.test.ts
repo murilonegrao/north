@@ -4,7 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { RouterView } from 'vue-router'
-import { FIXTURE_COURSES } from '../mock/fixtures'
+import { FIXTURE_COURSES, FIXTURE_COURSE_DETAILS } from '../mock/fixtures'
 import { handleMockRequest } from '../mock/handlers'
 import { programQueryString } from '../src/api/client'
 import type { CourseList, Facets } from '../src/api/types'
@@ -156,7 +156,7 @@ describe('English course detail', () => {
     stubFetchWithMock()
     const { wrapper } = await mountAt('/en/english-courses/ie-ilep-9901-0001')
     expect(wrapper.get('h1').text()).toBe('General English')
-    const fields = wrapper.findAll('.field')
+    const fields = wrapper.findAll('section[aria-labelledby="lists-heading"] .field')
     expect(fields.length).toBe(6)
     for (const f of fields) expect(f.find('a[href^="https://"]').exists()).toBe(true)
     expect(wrapper.get('[data-test="rule-note"]').text()).toContain('ILEP ends after the second TrustEd round')
@@ -174,6 +174,62 @@ describe('English course detail', () => {
     expect(entry.attributes('data-status')).toBe('unknown')
     expect(entry.text()).toContain('Unknown')
     expect(entry.text()).toContain('Entry Level (fictitious row)')
+  })
+
+  it('shows the money rules with source and date, and the amount for a known length', async () => {
+    stubFetchWithMock()
+    const { wrapper } = await mountAt('/en/english-courses/ie-ilep-9901-0001') // 25 weeks
+    const rules = wrapper.findAll('[data-test="money-rule"]')
+    expect(rules.length).toBe(3)
+    for (const r of rules) {
+      expect(r.find('a[href^="https://"]').exists()).toBe(true)
+      expect(r.text()).toContain('Checked Nov 22, 2026')
+    }
+    expect(rules[0]!.text()).toContain('€10,000 a year')
+    expect(rules[0]!.text()).toContain('at most €6,665')
+    expect(wrapper.get('[data-test="funds"]').text()).toMatch(/€4,998 .*25 weeks, about 6 months.*8 months.*€6,665/)
+  })
+
+  it('shows the rule, not an amount, when the course length is unknown', async () => {
+    const d = FIXTURE_COURSE_DETAILS['ie-ilep-9901-0001']!
+    const original = d.money
+    d.money = { rules: original!.rules, funds: null }
+    try {
+      stubFetchWithMock()
+      const { wrapper } = await mountAt('/en/english-courses/ie-ilep-9901-0001')
+      const funds = wrapper.get('[data-test="funds"]').text()
+      expect(funds).toContain('No amount is computed')
+      expect(funds).not.toContain('€')
+      expect(wrapper.get('[data-test="money"]').text()).toContain('€833 a month')
+    } finally {
+      d.money = original
+    }
+  })
+
+  it('shows the average rent of the town or county with quarter and source', async () => {
+    stubFetchWithMock()
+    const dublin = (await mountAt('/en/english-courses/ie-ilep-9901-0001')).wrapper.get('[data-test="rent"]')
+    expect(dublin.get('h2').text()).toBe('Average rent in County Dublin')
+    expect(dublin.findAll('.field').length).toBe(2) // 1 and 2 bedrooms only
+    expect(dublin.text()).toContain('1 bedroom')
+    expect(dublin.text()).toContain('2 bedrooms')
+    expect(dublin.text()).toContain('€1,700 a month')
+    expect(dublin.text()).toContain('2025Q4')
+    for (const f of dublin.findAll('.field')) expect(f.find('a[href^="https://"]').exists()).toBe(true)
+    // Town for 2 bedrooms, county for 1: each row names its place.
+    const cork = (await mountAt('/en/english-courses/ie-ilep-9902-0001')).wrapper.get('[data-test="rent"]')
+    expect(cork.get('h2').text()).toBe('Average rent')
+    expect(cork.text()).toContain('Cork City')
+    expect(cork.text()).toContain('County Cork')
+  })
+
+  it('a missing rent is said, never zero', async () => {
+    stubFetchWithMock()
+    const { wrapper } = await mountAt('/en/english-courses/ie-ilep-9904-0001') // no town, no county
+    const rent = wrapper.get('[data-test="rent"]')
+    expect(rent.findAll('.field[data-status="unknown"]').length).toBe(2)
+    expect(rent.text()).toContain('No official value for this place')
+    expect(rent.text()).not.toContain('€')
   })
 
   it('a degree program id is not a course page', async () => {

@@ -3,7 +3,12 @@
 The ILEP and TrustEd lists are uploaded by an admin (FR-26): ``ie.accept_upload`` recognises
 the file, keeps a copy under ``<raw>/ie/<source>/`` and loads it at once. ``ie.load`` reloads
 the newest stored file of each list (a file already loaded is skipped, NFR-03). No automatic
-download in this slice.
+download for the lists.
+
+``ie.rent`` downloads the CSO RIQ02 rent table from the open PxStat API by itself (FR-33), keeps
+it under ``<raw>/ie/riq02/`` (a changed file keeps the old one as ``RIQ02.<sha12>.json``) and
+loads the latest quarter. A weekly schedule runs it; the load is skipped when the file hash has
+not changed (a new quarter comes out every few months, NFR-03).
 """
 
 from __future__ import annotations
@@ -13,7 +18,7 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from north.jobs.registry import JobKind
+from north.jobs.registry import JobKind, ScheduleSpec, next_weekday_at
 
 COUNTRY = "IE"
 UPLOAD_KIND = "ie.accept_upload"
@@ -94,16 +99,39 @@ def run_load(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def run_rent(ctx: Any, params: dict[str, Any]) -> dict[str, Any]:
+    from north.ingest.ie.rent import API_URL, SOURCE, ingest_riq02
+    from north.ingest.us.fetch import Fetcher
+
+    dest = ctx.raw() / "ie" / "riq02" / "RIQ02.json"
+    got = Fetcher(ctx.raw(), log=ctx.log).download(SOURCE, API_URL, dest, expect=b"{")
+    if not got.ok:
+        raise RuntimeError(f"RIQ02 download {got.status}: {got.note}")
+    with ctx.sessions() as s:
+        result = ingest_riq02(s, dest)
+    ctx.log(f"{SOURCE} {result.file_version}: {result.status} {result.counts}")
+    if result.status == "failed":
+        raise RuntimeError("; ".join(result.errors) or f"{SOURCE} failed")
+    return {"download": got.status, "path": got.path, "load": result.as_dict()}
+
+
 KINDS = [
     JobKind("ie.load", "Load the Irish lists",
             "Loads the newest uploaded ILEP and TrustEd Ireland files (English courses). Files "
             "already loaded are skipped.", run_load),
+    JobKind("ie.rent", "Download and load Irish rents",
+            "Downloads the CSO RIQ02 rent table (RTB data) and loads its latest quarter. A file "
+            "already loaded is skipped.", run_rent),
     JobKind(UPLOAD_KIND, "Accept an uploaded Irish list",
             "Recognises an uploaded ILEP or TrustEd Ireland file, stores it and loads it.",
             run_accept_upload, _validate_upload, manual=False),
 ]
 
-SCHEDULES: list[Any] = []
+SCHEDULES = [
+    # Weekly check; loads only when the file changed (a new quarter).
+    ScheduleSpec("ie-rent-weekly", "ie.rent", every_hours=24 * 7,
+                 first_run=next_weekday_at(1, 6)),
+]
 
 
 def overview(session: Any) -> dict[str, Any]:

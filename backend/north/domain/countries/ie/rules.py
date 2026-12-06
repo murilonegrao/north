@@ -7,6 +7,7 @@ API reads them from here through the country registry.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -22,6 +23,14 @@ ISD_PLAN = ("https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are
             "options/planning-to-study-in-ireland/")
 ISD_FAQ = ("https://www.irishimmigration.ie/coming-to-study-in-ireland/frequently-asked-"
            "questions-for-students/")
+# Money (C2), re-checked on CHECKED_ON: ISD-FIN, ISD-VISA, ISD-PMI in the source notes.
+ISD_FIN = ("https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-"
+           "options/a-fee-paying-private-primary-or-secondary-school/information-on-student-"
+           "finances/")
+ISD_VISA = ("https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-"
+            "visa-options/how-to-apply-for-long-term-study-visa/")
+ISD_PMI = ("https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-"
+           "options/a-fee-paying-private-primary-or-secondary-school/private-medical-insurance/")
 ISD_FRP = ("https://www.irishimmigration.ie/wp-content/uploads/2026/06/"
            "Family-Reunification-Policy-12-June-2026.pdf")
 
@@ -58,6 +67,19 @@ RULES: dict[str, MigrationRule] = {r.key: r for r in (
                                     "holidays": ["06-01/09-30", "12-15/01-15"]}, ISD_PLAN),
     # T2: students on Stamp 2 are ineligible sponsors (Family Reunification Policy §5.4),
     # except PhD students and recognised scholarship holders (Stamp 2A, no work).
+    # C2, BR-07: the visa financial requirement. EUR 10,000 a year for a stay over 8 months;
+    # EUR 833 a month, or EUR 6,665 in total, "whichever is the lesser", for 8 months or less.
+    # No amount per dependant exists.
+    MigrationRule("ie.funds_living", {"currency": "EUR", "per_year": 10_000,
+                                      "per_month": 833, "short_stay_max": 6_665,
+                                      "short_stay_months": 8}, ISD_FIN),
+    # Fees under EUR 6,000 paid in full; otherwise at least EUR 6,000 before the visa (or the
+    # registration, for a non-visa-required national).
+    MigrationRule("ie.fees_upfront", {"currency": "EUR", "threshold": 6_000}, ISD_VISA),
+    # Private medical insurance; in the first year travel insurance is accepted when it covers
+    # at least EUR 25,000 for accident and EUR 25,000 for disease.
+    MigrationRule("ie.medical_insurance", {"currency": "EUR", "travel_accident_min": 25_000,
+                                           "travel_disease_min": 25_000}, ISD_PMI),
     MigrationRule("ie.stamp2_no_dependants", {"exceptions": ["phd", "isd_scholarship"]},
                   ISD_FRP),
 )}
@@ -72,6 +94,35 @@ def english_course_stay() -> dict[str, Any]:
     """The stay facts of an English course (BR-21), each with its source and check date."""
     keys = ("ie.english_course_min_weeks", "ie.english_course_months", "ie.work_hours")
     return {k: RULES[k].note() for k in keys}
+
+
+def course_funds(weeks: int | float | None) -> dict[str, Any] | None:
+    """The living funds to show for one English course of ``weeks`` (C2, BR-21).
+
+    ``amount`` is EUR 833 x the course length in months (weeks x 12 / 52, rounded up), and ISD's
+    own total of EUR 6,665 for 8 months. ISD counts the months of *residence*, and one course
+    gives up to 8 months of Stamp 2, so ``full_stay_amount`` is always served beside it: a short
+    course alone would understate what may be asked. Unknown length, or longer than 8 months
+    -> None: the rule is shown, never a guess (BR-02).
+    """
+    if weeks is None or isinstance(weeks, bool) or weeks <= 0:
+        return None
+    p = RULES["ie.funds_living"].params
+    full = p["short_stay_months"]
+    months = math.ceil(weeks * 12 / 52)
+    if months > full:
+        return None
+    amount = p["short_stay_max"] if months == full else min(p["per_month"] * months,
+                                                            p["short_stay_max"])
+    return {"amount": amount, "currency": p["currency"], "months": months, "weeks": weeks,
+            "full_stay_months": full, "full_stay_amount": p["short_stay_max"]}
+
+
+def english_course_money(weeks: int | float | None = None) -> dict[str, Any]:
+    """The money a student must show for an English course (C2): the three rules with source
+    and check date, and the funds computed from the course length when it is known."""
+    keys = ("ie.funds_living", "ie.fees_upfront", "ie.medical_insurance")
+    return {"rules": [RULES[k].note() for k in keys], "funds": course_funds(weeks)}
 
 
 def authorization(intl_authorization: Mapping[str, Any] | None) -> Criterion:

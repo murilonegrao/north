@@ -82,6 +82,10 @@ export type NoteCode = 'institution_wide_average'
 
 export type TuitionValue = VerifiedValue<Money> & { note_code?: NoteCode | null }
 
+/** Where a title comes from: the US CIP title, the program's own page, or an official list
+ * (Irish ILEP / TrustEd) (v0.5). */
+export type TitleSource = 'cip_title' | 'program_page' | 'list_title'
+
 /** Record 0008/T13: a program is a degree or a language course (v0.4). */
 export type ProgramKind = 'degree' | 'language_course'
 
@@ -90,7 +94,7 @@ export interface ProgramSummary {
   kind: 'degree'
   country: string
   title: string
-  title_source: 'cip_title' | 'program_page'
+  title_source: TitleSource
   degree: string
   cip: Cip
   institution: InstitutionSummary
@@ -159,7 +163,7 @@ export interface CourseSummary {
   kind: 'language_course'
   country: string
   title: string
-  title_source: 'cip_title' | 'program_page'
+  title_source: TitleSource
   degree: string
   cip: null
   institution: InstitutionSummary
@@ -187,12 +191,41 @@ export interface ProgramIdentifier {
   value: string
 }
 
+/** Money a student must show for a course (record 0008/C2, v0.5): the rules with source and
+ * check date, and the living funds computed from the course length (null when it is unknown). */
+export interface CourseMoney {
+  rules: RuleNote[]
+  funds: {
+    amount: number
+    currency: string
+    months: number
+    weeks: number
+    /** One course may give this many months of permission: the most that may be asked. */
+    full_stay_months: number
+    full_stay_amount: number
+  } | null
+}
+
+export interface Rent {
+  amount: number
+  currency: string
+  /** Quarter or fiscal year, as the source prints it: `2025Q4`. */
+  period: string
+  place: { scheme: string; code: string; name: string }
+}
+
+/** Average monthly rent near the campus for `bedrooms` (FR-33): the town when the official
+ * table has it, else the county; unknown (never zero) when neither has a value. */
+export type RentValue = VerifiedValue<Rent> & { bedrooms: number; file_version?: string | null }
+
 export interface CourseDetail extends Omit<CourseSummary, 'institution' | 'campus'> {
   identifiers: ProgramIdentifier[]
   institution: InstitutionSummary & { website?: string | null; identifiers: Record<string, string> }
   campus: { city: string | null; state: string | null; locality?: Locality | null }
   not_yet_collected: string[]
   sources: SourceFile[]
+  money?: CourseMoney | null
+  rent?: RentValue[] | null
 }
 
 export interface InstitutionDetail extends InstitutionSummary {
@@ -227,6 +260,7 @@ export const SOURCE_IDS = [
   'hud_fmr',
   'ie_ilep',
   'ie_trusted',
+  'cso_riq02',
 ] as const
 export type SourceId = (typeof SOURCE_IDS)[number]
 

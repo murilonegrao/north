@@ -1055,7 +1055,7 @@ erDiagram
     text source "hud_fmr, cso_riq02"
     text period "FY2027, 2025Q4"
     int bedrooms "0 to 4"
-    numeric amount "monthly"
+    numeric amount "monthly, above 0; no row when the source has no value"
     text currency
     bigint source_file_id FK
   }

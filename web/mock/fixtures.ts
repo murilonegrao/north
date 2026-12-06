@@ -1,17 +1,19 @@
 // FICTITIOUS fixture data for `npm run dev:mock` and the tests. Every institution, city,
 // identifier and number here is invented; none of it describes a real program.
-// Shapes follow docs/api/programs-v0.md (contract v0.4) exactly.
+// Shapes follow docs/api/programs-v0.md (contract v0.5) exactly.
 import type {
   Accreditation,
   CefrBand,
   CipFamily,
   Completions,
   CourseDetail,
+  CourseMoney,
   CourseSummary,
   Exam,
   InstitutionControl,
   ProgramDetail,
   ProgramSummary,
+  RentValue,
   SourceFile,
   StemOpt,
   TuitionValue,
@@ -267,7 +269,7 @@ function course(c: FakeCourse, withEvidence = false): CourseSummary {
     kind: 'language_course',
     country: 'IE',
     title: c.title,
-    title_source: 'program_page',
+    title_source: 'list_title',
     degree: 'language_course',
     cip: null,
     institution: { id: `ie-${c.providerNo}`, name: c.provider, control: null },
@@ -299,6 +301,44 @@ const COURSE_SOURCES: SourceFile[] = [
   { source: 'ie_trusted', file_version: '2026-08', sha256: sha(8), uploaded_at: '2026-11-22T10:01:00Z', rows: 6784 },
 ]
 
+const MONEY_RULES = [
+  { code: 'ie.funds_living', params: { currency: 'EUR', per_year: 10000, per_month: 833, short_stay_max: 6665, short_stay_months: 8 } },
+  { code: 'ie.fees_upfront', params: { currency: 'EUR', threshold: 6000 } },
+  { code: 'ie.medical_insurance', params: { currency: 'EUR', travel_accident_min: 25000, travel_disease_min: 25000 } },
+].map((r) => ({ ...r, source_url: 'https://example.org/fictitious-immigration-page', checked_on: '2026-11-22' }))
+
+function funds(weeks: number | null): CourseMoney['funds'] {
+  if (weeks === null) return null
+  const months = Math.ceil((weeks * 12) / 52)
+  if (months > 8) return null
+  return { amount: months === 8 ? 6665 : 833 * months, currency: 'EUR', months, weeks, full_stay_months: 8, full_stay_amount: 6665 }
+}
+
+// Fictitious rents: county values (ie_county) and one town value (Cork City, 2 bedrooms).
+const COUNTY_RENT: Record<string, Record<number, number>> = { D: { 1: 1700, 2: 2200 }, CO: { 1: 1100, 2: 1400 }, G: { 2: 1500 }, LK: { 1: 1250, 2: 1550 } }
+const COUNTY_NAME: Record<string, string> = { D: 'Dublin', CO: 'Cork', G: 'Galway', LK: 'Limerick' }
+const TOWN_RENT: Record<string, Record<number, number>> = { Cork: { 2: 1620 } }
+
+function rent(c: FakeCourse): RentValue[] {
+  return [1, 2, 3, 4].map((bedrooms) => {
+    const town = c.city ? TOWN_RENT[c.city]?.[bedrooms] : undefined
+    const county = c.county ? COUNTY_RENT[c.county]?.[bedrooms] : undefined
+    const amount = town ?? county
+    if (amount === undefined) return { value: null, status: 'unknown', bedrooms }
+    const place = town !== undefined ? { scheme: 'ie_cso_riq02', code: `${c.city} City`, name: `${c.city} City` } : { scheme: 'ie_county', code: `IE-${c.county}`, name: COUNTY_NAME[c.county!]! }
+    return {
+      value: { amount, currency: 'EUR', period: '2025Q4', place },
+      status: 'confirmed_official',
+      source_kind: 'uploaded_file',
+      source_url: 'https://example.org/fictitious-rent-table',
+      evidence: `RIQ02 2025Q4: ${place.name}, ${bedrooms} bedroom(s) (fictitious)`,
+      verified_at: VERIFIED_AT,
+      bedrooms,
+      file_version: 'RIQ02 2025Q4',
+    }
+  })
+}
+
 function courseDetail(c: FakeCourse): CourseDetail {
   const base = course(c, true)
   return {
@@ -308,6 +348,8 @@ function courseDetail(c: FakeCourse): CourseDetail {
     campus: { ...base.campus, locality: c.county ? { country: 'IE', scheme: 'ie_county', code: `IE-${c.county}`, name: c.city ?? c.county } : null },
     not_yet_collected: ['language_course.price', 'language_course.start_dates'],
     sources: COURSE_SOURCES,
+    money: { rules: MONEY_RULES, funds: funds(c.weeks) },
+    rent: rent(c),
   }
 }
 

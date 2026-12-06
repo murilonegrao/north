@@ -57,7 +57,7 @@ Query parameters (all optional): `state` (USPS code; absent = every state, since
 }
 ```
 
-- `title` is the CIP title until the program's real name is collected from its site; `title_source` says which (`cip_title` or `program_page`).
+- `title` is the CIP title until the program's real name is collected from its site; `title_source` says which (`cip_title`, `program_page`, or `list_title` since v0.5).
 - `flags` may contain `no_stem_opt_extension` (52.12xx, record 0002/R1).
 - `stem_opt.eligible` is `null` when the status is `unknown`.
 
@@ -197,3 +197,10 @@ of the Irish ILEP and TrustEd Ireland lists). Everything above still holds for d
 6. **`GET /api/facets`** takes `country` and `kind` as scope (like `state`) and returns, in addition: `country`, `kind_scope` (the `kind` asked, or null), `kind: { degree, language_course }`, `exam: { <code>…, unknown }`, `cefr_entry: { A0…C2, unknown }` (exact entry band; the filter is cumulative), `hours_per_week: { min, max, known, unknown }`. `cities` is filled without a `state` when the country's city names are unique (Ireland). `tuition.currency` is the country's (`EUR` for Ireland).
 
 Contacts printed in the official files (record 0009) are never served by this API; they are read only through the admin area.
+
+## Changes in v0.5 (2026-11-22): Irish money rules and rent (record 0008/C2, T7)
+
+- `title_source` gains `list_title`: the title printed on the ILEP or TrustEd list. Every Irish English course has it.
+- **Detail** gains `money` (`null` for a degree): `{ rules, funds }`. `rules` are `ie.funds_living`, `ie.fees_upfront` and `ie.medical_insurance` as `{ code, params, source_url, checked_on }`. `funds` is `{ amount, currency, months, weeks, full_stay_months, full_stay_amount }`, where `months` is the course length (weeks x 12 / 52, rounded up) and `full_stay_*` is the 8-month permission one course may give. It is `null` when the length is unknown or over 8 months.
+- **Detail** gains `rent` (`null` for a country without rent data): one VerifiedValue per bedroom count (Ireland 1, 2, 3, 4 = "4+") with `bedrooms` and `file_version`; `value` is `{ amount, currency, period, place: { scheme, code, name } }`. The campus town (`ie_cso_riq02`) comes first, then its county (`ie_county`), decided per bedroom count. With no official value, the entry is `unknown` with value `null`, never 0.
+- `sources` may list `cso_riq02`.

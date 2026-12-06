@@ -302,7 +302,8 @@
       "scorecard_fos": "College Scorecard, por campo de estudio",
       "hud_fmr": "Alquileres justos de mercado de HUD",
       "ie_ilep": "ILEP, lista provisional de programas elegibles (servicio de inmigración de Irlanda)",
-      "ie_trusted": "Lista de programas elegibles de TrustEd Ireland (QQI)"
+      "ie_trusted": "Lista de programas elegibles de TrustEd Ireland (QQI)",
+      "cso_riq02": "Tabla RIQ02 de la CSO, alquileres mensuales medios (RTB, Irlanda)"
     },
     "notes": {
       "institution_wide_average": "Promedio de toda la institución para estudiantes de posgrado, no el precio de este programa."
@@ -408,7 +409,10 @@
       "notFound": "No encontrado en las listas"
     },
     "notes": {
-      "ie_ilep_end": "La ILEP termina tras la segunda ronda de TrustEd (finales de 2026). Comprueba que el curso haya pasado a TrustEd Ireland antes de pagar."
+      "ie_ilep_end": "La ILEP termina tras la segunda ronda de TrustEd (finales de 2026). Comprueba que el curso haya pasado a TrustEd Ireland antes de pagar.",
+      "ie_funds_living": "Gastos de vida: {per_year} al año para estancias de más de 8 meses; {per_month} al mes, como máximo {short_stay_max}, para 8 meses o menos. No puede depender de trabajo ocasional.",
+      "ie_fees_upfront": "Matrícula: si es inferior a {threshold}, pagada por completo; si no, al menos {threshold} pagados antes de pedir el visado o registrarte.",
+      "ie_medical_insurance": "Se exige seguro médico privado. En el primer año se acepta un seguro de viaje que cubra al menos {travel_accident_min} por accidente y {travel_disease_min} por enfermedad. También debe cubrir la hospitalización, durante toda la estancia (hasta un año)."
     },
     "identifiers": {
       "ie_provider_no": "N.º de proveedor",
@@ -421,8 +425,21 @@
       "notFound": "Curso no encontrado",
       "notCollectedIntro": "Las listas oficiales no traen estos datos. Vienen del sitio de la propia escuela y aún no se han recogido.",
       "sections": {
-        "lists": "De las listas oficiales"
-      }
+        "lists": "De las listas oficiales",
+        "money": "Dinero que debes demostrar",
+        "rent": "Alquiler medio"
+      },
+      "moneyIntro": "Inmigración lo comprueba cuando pides el visado o, si no necesitas visado, cuando te registras en Irlanda. No hay importe adicional para familiares: el Stamp 2 no los permite.",
+      "fundsComputed": "Unos {amount} por la duración de este curso ({weeks} semanas, unos {months} meses). El permiso puede llegar a {fullMonths} meses: entonces, {fullAmount}.",
+      "fundsUnknown": "No se calcula un importe para este curso: su duración es desconocida o supera los 8 meses.",
+      "rentIn": "Alquiler medio en {place}",
+      "rentIntro": "Alquiler mensual medio, todos los tipos de vivienda, solo alquiler (sin facturas). Datos del RTB publicados por la CSO.",
+      "bedrooms": "1 dormitorio | {n} dormitorios",
+      "rentAmount": "{amount} al mes",
+      "rentNone": "No hay valor oficial para este lugar",
+      "rentPeriod": "Trimestre {period}",
+      "rentPeriodPlace": "Trimestre {period} · {place}",
+      "countyName": "Condado de {name}"
     }
   }
 }

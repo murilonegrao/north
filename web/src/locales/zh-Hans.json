@@ -302,7 +302,8 @@
       "scorecard_fos": "College Scorecard 学科数据",
       "hud_fmr": "HUD 公平市场租金",
       "ie_ilep": "ILEP 临时合格课程清单（爱尔兰移民局）",
-      "ie_trusted": "TrustEd Ireland 合格课程清单（QQI）"
+      "ie_trusted": "TrustEd Ireland 合格课程清单（QQI）",
+      "cso_riq02": "CSO RIQ02 表，平均月租金（RTB，爱尔兰）"
     },
     "notes": {
       "institution_wide_average": "全校研究生平均学费，并非本项目的价格。"
@@ -408,7 +409,10 @@
       "notFound": "未在清单中找到"
     },
     "notes": {
-      "ie_ilep_end": "ILEP 将在 TrustEd 第二轮审批后结束（2026 年底）。付款前请确认该课程已转入 TrustEd Ireland。"
+      "ie_ilep_end": "ILEP 将在 TrustEd 第二轮审批后结束（2026 年底）。付款前请确认该课程已转入 TrustEd Ireland。",
+      "ie_funds_living": "生活费：停留超过 8 个月为每年 {per_year}；8 个月或以下为每月 {per_month}，最多 {short_stay_max}。不能依赖临时工作。",
+      "ie_fees_upfront": "课程费用：低于 {threshold} 须全额支付；否则须在申请签证或登记前至少支付 {threshold}。",
+      "ie_medical_insurance": "必须购买私人医疗保险。第一年可接受旅行保险，但须至少涵盖意外 {travel_accident_min} 和疾病 {travel_disease_min}。还须涵盖整个停留期间（最长一年）的住院费用。"
     },
     "identifiers": {
       "ie_provider_no": "机构编号",
@@ -421,8 +425,21 @@
       "notFound": "未找到课程",
       "notCollectedIntro": "官方清单不包含这些信息。它们来自学校自己的网站，尚未收集。",
       "sections": {
-        "lists": "来自官方清单"
-      }
+        "lists": "来自官方清单",
+        "money": "你需要证明的资金",
+        "rent": "平均租金"
+      },
+      "moneyIntro": "移民局在你申请签证时核查；如果你不需要签证，则在你于爱尔兰登记时核查。家庭成员没有额外金额：Stamp 2 不允许家属随行。",
+      "fundsComputed": "按本课程时长约为 {amount}（{weeks} 周，约 {months} 个月）。许可最长可达 {fullMonths} 个月：此时为 {fullAmount}。",
+      "fundsUnknown": "未计算本课程的金额：课程时长未知或超过 8 个月。",
+      "rentIn": "{place}的平均租金",
+      "rentIntro": "平均月租金，所有房屋类型，仅租金（不含水电等费用）。RTB 数据，由 CSO 发布。",
+      "bedrooms": "1 间卧室 | {n} 间卧室",
+      "rentAmount": "每月 {amount}",
+      "rentNone": "此地没有官方数值",
+      "rentPeriod": "{period} 季度",
+      "rentPeriodPlace": "{period} 季度 · {place}",
+      "countyName": "{name} 郡"
     }
   }
 }

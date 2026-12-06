@@ -12,6 +12,8 @@ Record 0008 (migration 0004): ``programs.kind``, ``programs.language_course``,
 ``programs.intl_authorization`` (program-level authorization, T5), ``program_identifiers``
 (T6), and ``institutions.country_code`` with a nullable ``subdivision_id`` (an Irish provider
 whose listed sites are in more than one county has no single subdivision).
+
+Migration 0007: ``rent_benchmarks`` (UML §8; FR-06, FR-33, record 0008/T7).
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from typing import Any, ClassVar
 from sqlalchemy import (
     BigInteger,
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
@@ -80,6 +83,30 @@ class Locality(Base):
     scheme: Mapped[str] = mapped_column(Text)
     code: Mapped[str] = mapped_column(Text)
     name: Mapped[str] = mapped_column(Text)
+
+
+class RentBenchmark(Base):
+    """A monthly reference rent of a locality (UML §8): ``cso_riq02`` per RIQ02 location or
+    county and quarter, bedrooms 1 to 4 (4 = "four plus"). A missing official cell has no row:
+    no value is never stored as zero (BR-02)."""
+
+    __tablename__ = "rent_benchmarks"
+    __table_args__ = (
+        UniqueConstraint("locality_id", "source", "period", "bedrooms",
+                         name="uq_rent_benchmarks_locality_source_period_bedrooms"),
+        CheckConstraint("amount > 0", name="amount_positive"),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    locality_id: Mapped[int] = mapped_column(ForeignKey("localities.id"), index=True)
+    source: Mapped[str] = mapped_column(Text, index=True)  # hud_fmr, cso_riq02
+    period: Mapped[str] = mapped_column(Text)  # FY2027, 2025Q4
+    bedrooms: Mapped[int] = mapped_column(Integer)
+    amount: Mapped[float] = mapped_column(Numeric(10, 2))
+    currency: Mapped[str] = mapped_column(Text)
+    source_file_id: Mapped[int | None] = mapped_column(ForeignKey("source_files.id"), index=True)
+
+    locality: Mapped[Locality] = relationship()
+    source_file: Mapped[SourceFile | None] = relationship()
 
 
 class Institution(Base):

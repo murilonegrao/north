@@ -96,6 +96,48 @@ class ProgramAuthorizationValue(AuthorizationValue):
 
 
 Kind = Literal["degree", "language_course"]
+# cip_title: US CIP title until the real name is collected; program_page: the program's own
+# site; list_title: the title printed on an official list (Irish ILEP, TrustEd).
+TitleSource = Literal["cip_title", "program_page", "list_title"]
+
+
+class Funds(BaseModel):
+    """Living funds computed for one course from its weeks (record 0008/C2)."""
+    amount: float | int
+    currency: str
+    months: int
+    weeks: float | int
+    # One course may give a permission of this many months: the most that may be asked.
+    full_stay_months: int
+    full_stay_amount: float | int
+
+
+class CourseMoney(BaseModel):
+    """Money a student must show for a language course: the rules (each with source and check
+    date) and, when the course length is known, the computed funds (v0.5)."""
+    rules: list[RuleNote]
+    funds: Funds | None
+
+
+class RentPlace(BaseModel):
+    scheme: str
+    code: str
+    name: str
+
+
+class Rent(BaseModel):
+    amount: float | int
+    currency: str
+    period: str
+    place: RentPlace
+
+
+class RentValue(VerifiedValue):
+    """Average monthly rent for ``bedrooms`` near the campus (FR-33): the campus town when the
+    official table has it, else its county; unknown (value null) when neither has a value."""
+    bedrooms: int
+    value: Rent | None = None
+    file_version: str | None = None
 
 
 class LanguageCourse(BaseModel):
@@ -167,7 +209,7 @@ class ProgramItem(BaseModel):
     kind: Kind
     country: str
     title: str
-    title_source: Literal["cip_title", "program_page"]
+    title_source: TitleSource
     degree: str
     cip: Cip | None
     institution: InstitutionRef
@@ -222,7 +264,7 @@ class ProgramDetail(BaseModel):
     kind: Kind
     country: str
     title: str
-    title_source: Literal["cip_title", "program_page"]
+    title_source: TitleSource
     degree: str
     cip: CipDetail | None
     identifiers: list[ProgramIdentifierRef]
@@ -236,6 +278,8 @@ class ProgramDetail(BaseModel):
     intl_authorization: ProgramAuthorizationValue | None
     not_yet_collected: list[str]
     sources: list[SourceRef]
+    money: CourseMoney | None = None
+    rent: list[RentValue] | None = None
 
 
 class CityCount(BaseModel):

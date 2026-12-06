@@ -68,6 +68,7 @@ from north.repository.models import (
 COUNTRY = "IE"
 SCOPE = "IE"
 KIND = "language_course"
+TITLE_SOURCE = "list_title"  # the title printed on the ILEP or TrustEd list
 PROVIDER_SCHEME = "ie_provider_no"
 LOCALITY_SCHEME = "ie_county"
 HERE = Path(__file__).resolve()
@@ -399,8 +400,9 @@ def _program(ctx: RunContext, spec: ListSpec, version: str, row: ListRow, ref: A
     if prog is None:
         pid = _new_id(session, spec, ref)
         prog = Program(id=pid, campus_id=campus.id, name=row.title, degree=KIND, kind=KIND,
-                       flags=[], language_course={"price": verified(None, Status.UNKNOWN),
-                                                  "start_dates": []})
+                       flags=[], academic={"title_source": TITLE_SOURCE},
+                       language_course={"price": verified(None, Status.UNKNOWN),
+                                        "start_dates": []})
         session.add(prog)
         session.flush()
         ctx.log_change("name", None, row.title, program_id=pid)
@@ -409,6 +411,8 @@ def _program(ctx: RunContext, spec: ListSpec, version: str, row: ListRow, ref: A
     else:
         ctx.set_attr(prog, "name", row.title, "name", program_id=pid)
         ctx.set_attr(prog, "campus_id", campus.id, "campus_id", program_id=pid)
+        if (prog.academic or {}).get("title_source") != TITLE_SOURCE:
+            prog.academic = {**(prog.academic or {}), "title_source": TITLE_SOURCE}
         ctx.counts["programs_updated"] += 1
     if (spec.ref_scheme, ref.value) not in by_ref:
         session.add(ProgramIdentifier(program_id=pid, scheme=spec.ref_scheme, value=ref.value))

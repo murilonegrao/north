@@ -333,6 +333,7 @@ def test_course_detail(client: TestClient) -> None:
     assert [s["source"] for s in d["sources"]] == ["ie_ilep", "ie_trusted"]
     us = client.get("/api/programs/900001-110701").json()
     assert us["kind"] == "degree" and us["language_course"] is None
+    assert us["money"] is None and us["rent"] is None
     assert us["not_yet_collected"][0] == "admissions.english"
 
 

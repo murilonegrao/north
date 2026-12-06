@@ -1,4 +1,4 @@
-"""Programs API, contract v0.4 (docs/api/programs-v0.md).
+"""Programs API, contract v0.5 (docs/api/programs-v0.md).
 
 Filters, facets and sort keys are SQLAlchemy expressions over the JSONB VerifiedValues; JSON
 paths and user values are bound parameters, never formatted into SQL. Facets reuse the very
@@ -25,6 +25,7 @@ from north.domain.countries import (
     is_country,
     rules_for,
 )
+from north.domain.verified import SourceKind, Status, verified
 from north.repository.db import session_scope
 from north.repository.models import (
     Campus,
@@ -34,10 +35,12 @@ from north.repository.models import (
     IngestionRun,
     Institution,
     InstitutionIdentifier,
+    Locality,
     Program,
     ProgramClassification,
     ProgramEligibility,
     ProgramIdentifier,
+    RentBenchmark,
     SourceFile,
     Subdivision,
 )
@@ -479,6 +482,54 @@ def _sources(db: Session, scopes: list[str], only: tuple[str, ...] | None,
     return list(out.values())[:limit]
 
 
+def _money(rules: CountryRules, p: Program) -> dict[str, Any] | None:
+    """Money rules of a language course, with the funds for its length when known (C2)."""
+    if p.kind != "language_course" or rules.course_money is None:
+        return None
+    weeks = (p.language_course or {}).get("weeks") or {}
+    known = weeks.get("status") not in (None, "unknown") and isinstance(
+        weeks.get("value"), (int, float))
+    return rules.course_money(weeks["value"] if known else None)
+
+
+RENT_EVIDENCE = "{version}: {place}, {bedrooms} bedroom(s)"
+
+
+def _rent(db: Session, rules: CountryRules, c: Campus) -> list[dict[str, Any]] | None:
+    """Average rent near the campus per bedroom count (FR-33): the first locality of the
+    country's list that has a value for that count, newest period first. None when the country
+    has no rent data; an unknown entry (never a zero) when no locality has a value (BR-02)."""
+    if rules.rent_places is None:
+        return None
+    loc = c.locality
+    places = rules.rent_places(c.city, loc.scheme if loc else None, loc.code if loc else None)
+    found: dict[int, dict[str, Any]] = {}
+    if places:
+        rows = db.execute(
+            select(RentBenchmark, Locality, SourceFile)
+            .join(Locality, Locality.id == RentBenchmark.locality_id)
+            .outerjoin(SourceFile, SourceFile.id == RentBenchmark.source_file_id)
+            .where(Locality.country_code == rules.code,
+                   or_(*[and_(Locality.scheme == sch, Locality.code == code)
+                         for sch, code in places]),
+                   RentBenchmark.bedrooms.in_(rules.rent_bedrooms))
+            .order_by(RentBenchmark.period.desc())).all()
+        rank = {pl: n for n, pl in enumerate(places)}
+        for rb, lo, sf in sorted(rows, key=lambda r: rank[(r[1].scheme, r[1].code)]):
+            if rb.bedrooms in found or sf is None or not sf.source_url:
+                continue
+            place = {"scheme": lo.scheme, "code": lo.code, "name": lo.name}
+            found[rb.bedrooms] = verified(
+                {"amount": _num(float(rb.amount)), "currency": rb.currency, "period": rb.period,
+                 "place": place},
+                Status.CONFIRMED_OFFICIAL, source_kind=SourceKind.UPLOADED_FILE,
+                source_url=sf.source_url, verified_at=sf.uploaded_at.date().isoformat(),
+                evidence=RENT_EVIDENCE.format(version=sf.file_version, place=lo.name,
+                                              bedrooms=rb.bedrooms),
+                bedrooms=rb.bedrooms, file_version=sf.file_version)
+    return [found.get(n) or {**UNKNOWN, "bedrooms": n} for n in rules.rent_bedrooms]
+
+
 @router.get("/programs/{program_id}", response_model=s.ProgramDetail)
 def get_program(program_id: Annotated[str, Path(pattern=PROGRAM_ID)],
                 db: DB) -> dict[str, Any]:
@@ -527,6 +578,8 @@ def get_program(program_id: Annotated[str, Path(pattern=PROGRAM_ID)],
         "not_yet_collected": NOT_YET_COLLECTED.get(p.kind, []),
         "sources": _sources(db, [s for s in (i.subdivision_id, rules.code) if s],
                             rules.program_sources),
+        "money": _money(rules, p),
+        "rent": _rent(db, rules, c),
     }
 
 

@@ -299,7 +299,8 @@
       "scorecard_fos": "College Scorecard, field of study",
       "hud_fmr": "HUD Fair Market Rents",
       "ie_ilep": "ILEP, Interim List of Eligible Programmes (Irish immigration service)",
-      "ie_trusted": "TrustEd Ireland list of eligible programmes (QQI)"
+      "ie_trusted": "TrustEd Ireland list of eligible programmes (QQI)",
+      "cso_riq02": "CSO table RIQ02, average monthly rents (RTB, Ireland)"
     },
     "notes": {
       "institution_wide_average": "Institution-wide average for graduate students, not this program's price."
@@ -405,7 +406,10 @@
       "notFound": "Not found on the lists"
     },
     "notes": {
-      "ie_ilep_end": "ILEP ends after the second TrustEd round (end of 2026). Check that the course has moved to TrustEd Ireland before you pay."
+      "ie_ilep_end": "ILEP ends after the second TrustEd round (end of 2026). Check that the course has moved to TrustEd Ireland before you pay.",
+      "ie_funds_living": "Living costs: {per_year} a year for a stay over 8 months; {per_month} a month, at most {short_stay_max}, for 8 months or less. It cannot depend on casual work.",
+      "ie_fees_upfront": "Course fees: under {threshold}, paid in full; otherwise at least {threshold} paid before the visa application or the registration.",
+      "ie_medical_insurance": "Private medical insurance is required. In the first year, travel insurance is accepted if it covers at least {travel_accident_min} for accident and {travel_disease_min} for disease. It must also cover hospital stays, for the whole stay (up to one year)."
     },
     "identifiers": {
       "ie_provider_no": "Provider no.",
@@ -418,8 +422,21 @@
       "notFound": "Course not found",
       "notCollectedIntro": "The official lists do not carry these. They come from the school's own site and have not been collected yet.",
       "sections": {
-        "lists": "From the official lists"
-      }
+        "lists": "From the official lists",
+        "money": "Money you must show",
+        "rent": "Average rent"
+      },
+      "moneyIntro": "Immigration checks this when you apply for the visa or, if you need no visa, when you register in Ireland. There is no extra amount for family members: Stamp 2 does not allow them.",
+      "fundsComputed": "About {amount} for the length of this course ({weeks} weeks, about {months} months). Permission can run up to {fullMonths} months: then {fullAmount}.",
+      "fundsUnknown": "No amount is computed for this course: its length is unknown or over 8 months.",
+      "rentIn": "Average rent in {place}",
+      "rentIntro": "Average monthly rent, all property types, rent only (no bills). RTB data published by the CSO.",
+      "bedrooms": "1 bedroom | {n} bedrooms",
+      "rentAmount": "{amount} a month",
+      "rentNone": "No official value for this place",
+      "rentPeriod": "Quarter {period}",
+      "rentPeriodPlace": "Quarter {period} · {place}",
+      "countyName": "County {name}"
     }
   }
 }

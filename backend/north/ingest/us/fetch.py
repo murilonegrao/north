@@ -69,6 +69,7 @@ ALLOWED_HOSTS = frozenset({
     "studyinthestates.dhs.gov",
     "www.ice.gov",
     "ope.ed.gov",
+    "ws.cso.ie",  # CSO PxStat API: Irish rent, RIQ02 (job ie.rent)
 })
 
 

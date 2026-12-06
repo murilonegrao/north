@@ -1,16 +1,18 @@
 <script setup lang="ts">
 // One English course (record 0008, slice E2; FR-17): every value with its status, source and
-// date; what the lists do not carry (price, start dates) is listed as not collected yet.
+// date; what the lists do not carry (price, start dates) is listed as not collected yet. The
+// money a student must show (record 0008/C2) and the average rent near the school (FR-33) come
+// with their source and date too; a missing value is said, never shown as zero (BR-02).
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { ApiError, getCourse } from '../api/client'
-import type { CourseDetail } from '../api/types'
+import type { CourseDetail, Rent, RentValue, RuleNote } from '../api/types'
 import StatusBadge from '../components/StatusBadge.vue'
 import StatusLegend from '../components/StatusLegend.vue'
 import VerifiedField from '../components/VerifiedField.vue'
 import { EXAM_NAMES, LIST_NAMES } from '../courses'
-import { formatDate, formatNumber, keyOf, safeHttpUrl } from '../format'
+import { formatDate, formatMoney, formatNumber, keyOf, safeHttpUrl } from '../format'
 import { useLocalePrefix } from '../programs'
 
 const { t, te, locale } = useI18n()
@@ -67,6 +69,33 @@ function noteText(code: string): string {
   const key = `courses.notes.${keyOf(code)}`
   return te(key) ? t(key) : code
 }
+// Money rule params: amounts are formatted in the rule's currency; other params pass through.
+function moneyNoteText(note: RuleNote): string {
+  const currency = String(note.params.currency ?? 'EUR')
+  const params: Record<string, string> = {}
+  for (const [k, v] of Object.entries(note.params)) {
+    params[k] = typeof v === 'number' && k !== 'short_stay_months' ? money(v, currency) : String(v)
+  }
+  const key = `courses.notes.${keyOf(note.code)}`
+  return te(key) ? t(key, params) : note.code
+}
+const money = (amount: number, currency: string) => formatMoney({ amount, currency }, locale.value)
+
+// Rent for 1 and 2 bedrooms (the sizes a student or a couple would rent).
+const RENT_BEDROOMS = [1, 2]
+const rentRows = computed<RentValue[]>(() => {
+  const all = course.value?.rent ?? []
+  return RENT_BEDROOMS.map((n) => all.find((r) => r.bedrooms === n) ?? { value: null, status: 'unknown', bedrooms: n })
+})
+// "Cork" is both a city and a county: a county value always says so.
+const rentPlaceName = (place: Rent['place']) =>
+  place.scheme === 'ie_county' ? t('courses.detail.countyName', { name: place.name }) : place.name
+// One place for every known row: "Average rent in Cork City"; otherwise each row names its place.
+const rentPlace = computed(() => {
+  const names = new Set(rentRows.value.filter((r) => r.value).map((r) => rentPlaceName(r.value!.place)))
+  return names.size === 1 ? [...names][0] : null
+})
+
 function sourceFileText(source: { file_version: string; uploaded_at: string; rows: number | null }): string {
   const params = { version: source.file_version, date: date(source.uploaded_at) }
   return source.rows === null ? t('detail.sourceFileNoRows', params) : t('detail.sourceFile', { ...params, rows: num(source.rows) })
@@ -141,6 +170,66 @@ function sourceFileText(source: { file_version: string; uploaded_at: string; row
             <template v-else>{{ course.language_course[key].value }}</template>
           </template>
           <span v-else class="muted">{{ t('courses.values.unknown') }}</span>
+        </VerifiedField>
+      </dl>
+    </section>
+
+    <section v-if="course.money" aria-labelledby="money-heading" class="card section" data-test="money">
+      <h2 id="money-heading">{{ t('courses.detail.sections.money') }}</h2>
+      <p class="section-intro">{{ t('courses.detail.moneyIntro') }}</p>
+      <ul class="rules">
+        <li v-for="note in course.money.rules" :key="note.code" data-test="money-rule">
+          <p class="rule-text">{{ moneyNoteText(note) }}</p>
+          <p v-if="note.code === 'ie.funds_living'" class="funds" data-test="funds">
+            <template v-if="course.money.funds">
+              {{
+                t('courses.detail.fundsComputed', {
+                  amount: money(course.money.funds.amount, course.money.funds.currency),
+                  months: num(course.money.funds.months),
+                  weeks: num(course.money.funds.weeks),
+                  fullMonths: num(course.money.funds.full_stay_months),
+                  fullAmount: money(course.money.funds.full_stay_amount, course.money.funds.currency),
+                })
+              }}
+            </template>
+            <span v-else class="muted">{{ t('courses.detail.fundsUnknown') }}</span>
+          </p>
+          <p class="note">
+            <a v-if="safeHttpUrl(note.source_url)" :href="note.source_url" target="_blank" rel="noopener noreferrer">
+              {{ t('detail.meta.source') }}<span class="visually-hidden"> ({{ t('detail.meta.newTab') }})</span>
+            </a>
+            <span class="muted"> · {{ t('detail.meta.checked', { date: date(note.checked_on) }) }}</span>
+          </p>
+        </li>
+      </ul>
+    </section>
+
+    <section v-if="course.rent" aria-labelledby="rent-heading" class="card section" data-test="rent">
+      <h2 id="rent-heading">
+        {{ rentPlace ? t('courses.detail.rentIn', { place: rentPlace }) : t('courses.detail.sections.rent') }}
+      </h2>
+      <p class="section-intro">{{ t('courses.detail.rentIntro') }}</p>
+      <dl>
+        <VerifiedField
+          v-for="row in rentRows"
+          :key="row.bedrooms"
+          :label="t('courses.detail.bedrooms', { n: row.bedrooms }, row.bedrooms)"
+          :status="row.status"
+          :source-url="row.source_url"
+          :verified-at="row.verified_at"
+          :evidence="row.evidence"
+        >
+          <template v-if="row.value">{{ t('courses.detail.rentAmount', { amount: money(row.value.amount, row.value.currency) }) }}</template>
+          <span v-else class="muted">{{ t('courses.detail.rentNone') }}</span>
+          <template v-if="row.value" #note>
+            <p class="note">
+              {{
+                rentPlace
+                  ? t('courses.detail.rentPeriod', { period: row.value.period })
+                  : t('courses.detail.rentPeriodPlace', { period: row.value.period, place: rentPlaceName(row.value.place) })
+              }}
+            </p>
+          </template>
         </VerifiedField>
       </dl>
     </section>
@@ -248,6 +337,22 @@ dl {
 }
 .not-collected {
   border-style: dotted;
+}
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.rule-text,
+.funds {
+  margin: 0;
+}
+.funds {
+  margin-block-start: 0.25rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--accent-dim);
 }
 .not-collected ul {
   margin: 0;

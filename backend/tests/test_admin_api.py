@@ -212,7 +212,7 @@ def test_viewer_cannot_run_jobs_or_manage_users(client: TestClient, session: Ses
     assert v.get("/api/admin/audit").status_code == 403
     kinds = {k["name"]: k["allowed"] for k in v.get("/api/admin/job-kinds").json()}
     assert kinds == {"us.fetch": False, "us.sync": False, "us.recompute": False,
-                     "ie.load": False}
+                     "ie.load": False, "ie.rent": False}
 
 
 # ------------------------------------------------------------------------------ jobs
