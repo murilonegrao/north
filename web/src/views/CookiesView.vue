@@ -2,14 +2,16 @@
 // Cookie policy (LGPD, ANPD cookie guide 2022). Every row was checked against the code on the
 // date in COOKIES_UPDATED: admin session cookie (api/admin/deps.py), CSRF token kept in memory
 // (admin/session.ts), localStorage keys (theme.ts, index.html, i18n.ts, placement/result.ts,
-// admin/guard.ts), self-hosted fonts (main.ts) and the CSP in api/app.py (everything 'self').
-// Only essential items exist, so there is no consent banner; if a non-essential cookie or script
-// is ever added, it needs a banner with Accept, Reject and Settings first (docs/legal.md).
+// analytics.ts, admin/guard.ts), self-hosted fonts (main.ts), optional Google tags with Consent
+// Mode v2 (api/seo.py, analytics.ts, ConsentBanner.vue), and the CSP in api/app.py.
+import { computed } from 'vue'
+import { isTrackingEnabled, openConsentPreferences } from '../analytics'
 import LegalPage from '../components/LegalPage.vue'
 import { COOKIES_UPDATED, OPERATOR } from '../legal'
 import { useLocalePrefix } from '../programs'
 
 const prefix = useLocalePrefix()
+const trackingEnabled = computed(() => isTrackingEnabled())
 
 const sections = [
   { id: 'resumo', title: 'Resumo' },
@@ -17,7 +19,7 @@ const sections = [
   { id: 'site-publico', title: 'No site público' },
   { id: 'area-administrativa', title: 'Na área administrativa' },
   { id: 'terceiros', title: 'Terceiros' },
-  { id: 'consentimento', title: 'Por que não há aviso de consentimento' },
+  { id: 'consentimento', title: 'Consentimento e preferências' },
   { id: 'controle', title: 'Como apagar ou bloquear' },
   { id: 'contato', title: 'Contato e mudanças' },
 ]
@@ -34,14 +36,18 @@ const sections = [
 
     <h2 id="resumo">1. Resumo</h2>
     <ul>
-      <li>O North usa <strong>só itens essenciais</strong>, sem os quais o site não funciona como você pediu.</li>
       <li>
-        O site público não grava cookies. Guarda no seu navegador apenas o idioma, o tema e os resultados do
-        teste de nivelamento, e nada disso é enviado para nós.
+        Por padrão, o North usa <strong>só itens essenciais</strong> (idioma, tema e resultados do teste de
+        nivelamento no seu navegador). As fontes do site são servidas pelo próprio North, sem Google Fonts.
       </li>
       <li>
-        Não usamos cookies nem scripts de medição de audiência, publicidade, redes sociais ou qualquer
-        rastreamento. As fontes do site são servidas pelo próprio North, sem Google Fonts.
+        Quando a medição opcional (Google Tag Manager, Google Analytics 4 ou Google Ads) estiver habilitada na
+        implantação, os cookies de análise e publicidade começam <strong>negados por padrão</strong> (Google
+        Consent Mode v2) e só são ativados com a sua escolha explícita no aviso de preferências.
+      </li>
+      <li>
+        Quando nenhuma ferramenta de medição estiver configurada no servidor, nenhum script externo do Google é
+        carregado e nenhum aviso de consentimento é exibido.
       </li>
     </ul>
 
@@ -78,12 +84,21 @@ const sections = [
             </td>
             <td>Até você apagar</td>
           </tr>
+          <tr>
+            <td><code>north.consent</code></td>
+            <td>
+              Guardar a sua escolha de consentimento (medição de audiência e publicidade) quando as
+              ferramentas opcionais do Google estiverem habilitadas.
+            </td>
+            <td>Até você alterar ou apagar</td>
+          </tr>
         </tbody>
       </table>
     </div>
     <p>
-      Esses itens são criados só quando você escolhe um idioma, troca o tema ou termina o teste. Se o
-      navegador bloquear o armazenamento, o site continua funcionando; ele apenas não lembra a escolha.
+      Esses itens essenciais são criados só quando você escolhe um idioma, troca o tema, termina o teste ou
+      salva suas preferências de consentimento. Se o navegador bloquear o armazenamento, o site continua
+      funcionando; ele apenas não lembra a escolha.
     </p>
 
     <h2 id="area-administrativa">4. Na área administrativa</h2>
@@ -119,9 +134,19 @@ const sections = [
 
     <h2 id="terceiros">5. Terceiros</h2>
     <p>
-      O site não carrega scripts, fontes, vídeos ou imagens de outros domínios: a política de segurança das
-      páginas só permite conteúdo do próprio North. Os links para fontes oficiais abrem sites de terceiros,
-      que têm as suas próprias políticas de cookies.
+      As fontes do site são servidas pelo próprio North (sem Google Fonts). Quando nenhuma tag do Google
+      estiver configurada no servidor, a política de segurança (CSP) só permite scripts e conteúdo do próprio
+      North. Os links para fontes oficiais abrem sites de terceiros, que têm as suas próprias políticas de
+      cookies.
+    </p>
+    <p>
+      Quando o operador configurar identificadores do Google (Google Tag Manager, Google Analytics 4 ou Google
+      Ads) nas páginas públicas, os domínios oficiais do Google são liberados na CSP apenas nessas páginas
+      (nunca na área administrativa), com Google Consent Mode v2 configurado como negado por padrão
+      (<code>analytics_storage</code>, <code>ad_storage</code>, <code>ad_user_data</code> e
+      <code>ad_personalization</code> em <code>denied</code>) até que você aceite por categoria. Nenhum dado
+      pessoal de identificação (nome, e-mail, texto digitado na busca ou resultado do teste de nivelamento) é
+      enviado ao Google.
     </p>
     <p>
       A Cloudflare, Inc. fica entre o seu navegador e o servidor para proteger e entregar as páginas. Hoje
@@ -132,17 +157,24 @@ const sections = [
       navegação.
     </p>
 
-    <h2 id="consentimento">6. Por que não há aviso de consentimento</h2>
+    <h2 id="consentimento">6. Consentimento e preferências</h2>
     <p>
-      Pela LGPD e pelo guia da ANPD, itens estritamente necessários para entregar o serviço que você pediu
-      (manter a sessão, lembrar idioma e tema, guardar o resultado do teste que você fez) não dependem de
-      consentimento, mas precisam ser informados, como fazemos aqui. Como o North não usa nada de medição,
-      publicidade ou rastreamento, não há o que aceitar ou recusar, e por isso não mostramos banner.
+      Pela LGPD, pelo GDPR e pelo guia da ANPD, itens estritamente necessários para entregar o serviço que
+      você pediu (manter a sessão administrativa, lembrar idioma e tema, guardar o resultado do teste no seu
+      navegador e registrar a sua escolha de consentimento) não dependem de consentimento, mas são informados
+      aqui.
     </p>
     <p>
-      Se um dia passarmos a usar algum cookie ou script não essencial, ele só será ativado depois do seu
-      aceite, por categoria, com as opções Aceitar, Recusar e Configurar igualmente fáceis, e esta página
-      será atualizada antes.
+      Quando a medição opcional do Google estiver desativada no servidor, nenhum cookie de análise ou
+      publicidade existe e nenhum banner é exibido. Quando estiver ativada, mostramos um aviso discreto com
+      as opções <strong>Aceitar tudo</strong>, <strong>Recusar tudo</strong> e <strong>Preferências</strong>
+      igualmente acessíveis; você pode mudar ou revogar a sua escolha a qualquer momento pelo link
+      <strong>Preferências de cookies</strong> no rodapé.
+    </p>
+    <p v-if="trackingEnabled">
+      <button type="button" class="prefs-button" data-test="cookies-open-prefs" @click="openConsentPreferences">
+        Gerenciar preferências de cookies agora
+      </button>
     </p>
 
     <h2 id="controle">7. Como apagar ou bloquear</h2>
@@ -165,7 +197,10 @@ const sections = [
       <RouterLink :to="`/${prefix}/privacy`">Política de privacidade</RouterLink> e os
       <RouterLink :to="`/${prefix}/terms`">Termos de uso</RouterLink>.
     </p>
-    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão.</p>
+    <p class="history">
+      Histórico: 4 de dezembro de 2026, primeira versão; 6 de dezembro de 2026, inclusão de
+      <code>north.consent</code> e das regras de consentimento (Google Consent Mode v2) para medição opcional.
+    </p>
   </LegalPage>
 </template>
 
@@ -195,5 +230,19 @@ th {
 }
 td code {
   overflow-wrap: anywhere;
+}
+.prefs-button {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  padding-block: 0.4375rem;
+  padding-inline: 0.875rem;
+  cursor: pointer;
+}
+.prefs-button:hover {
+  border-color: var(--accent);
 }
 </style>

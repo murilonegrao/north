@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { trackOutboundClick, trackProgramView } from '../analytics'
 import { ApiError, getProgram } from '../api/client'
 import type { ProgramDetail } from '../api/types'
 import CompletionsText from '../components/CompletionsText.vue'
@@ -12,6 +13,7 @@ import StatusLegend from '../components/StatusLegend.vue'
 import VerifiedField from '../components/VerifiedField.vue'
 import { formatDate, formatMoney, formatNumber, keyOf, placeLabel, safeHttpUrl } from '../format'
 import { stemKey, useLocalePrefix } from '../programs'
+import { programJsonLd, syncPublicSeo } from '../seo'
 
 const { t, te, locale } = useI18n()
 const route = useRoute()
@@ -42,20 +44,45 @@ onBeforeUnmount(() => controller?.abort())
 
 const program = computed(() => (load.value.state === 'ok' ? load.value.data : null))
 
-// NFR-15: each program page has its own title and description. The router's afterEach sets the
-// generic title on every navigation (a language switch included), so this runs after it: the
-// route watcher with flush 'post' fires once the navigation has finished.
+// NFR-15: each program page has its own title, description, canonical, OG and JSON-LD. The router's
+// afterEach sets the generic title on every navigation (a language switch included), so this runs
+// after it: the route watcher with flush 'post' fires once the navigation has finished.
 function setPageMeta() {
   const p = program.value
   if (!p) return
   const names = { title: p.title, institution: p.institution.name }
-  document.title = t('detail.pageTitle', names)
+  const title = t('detail.pageTitle', names)
   const description = p.campus.city
     ? t('detail.pageDescription', { ...names, city: p.campus.city })
     : t('detail.pageDescriptionNoCity', names)
-  document.querySelector('meta[name="description"]')?.setAttribute('content', description)
+  const origin = window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin.replace(/\/$/, '')
+    : 'https://north.harpia.info'
+  const canonicalUrl = `${origin}${route.path}`
+  syncPublicSeo({
+    path: route.path,
+    localeCode: locale.value,
+    title,
+    description,
+    extraJsonLd: [programJsonLd(p, canonicalUrl)],
+  })
 }
 watch([program, locale, () => route.fullPath], setPageMeta, { flush: 'post' })
+
+let lastViewedId = ''
+watch(program, (p) => {
+  if (!p || p.id === lastViewedId) return
+  lastViewedId = p.id
+  trackProgramView({
+    program_id: p.id,
+    kind: p.kind,
+    country: p.country,
+    state: p.campus.state ?? undefined,
+    cip_family: p.cip?.family ?? undefined,
+    degree: p.degree,
+    status: p.stem_opt.status,
+  })
+})
 
 const num = (n: number) => formatNumber(n, locale.value)
 const date = (value: string) => formatDate(value, locale.value)
@@ -82,6 +109,15 @@ function sourceFileText(source: { file_version: string; uploaded_at: string; row
   return source.rows === null ? t('detail.sourceFileNoRows', params) : t('detail.sourceFile', { ...params, rows: num(source.rows) })
 }
 const website = computed(() => safeHttpUrl(program.value?.institution.website))
+function onWebsiteClick() {
+  if (website.value && program.value) {
+    trackOutboundClick({
+      link_type: 'institution_website',
+      url: website.value,
+      program_id: program.value.id,
+    })
+  }
+}
 </script>
 
 <template>
@@ -261,7 +297,7 @@ const website = computed(() => safeHttpUrl(program.value?.institution.website))
         <div v-if="program.institution.website">
           <dt>{{ t('detail.fields.website') }}</dt>
           <dd>
-            <a v-if="website" :href="website" target="_blank" rel="noopener noreferrer">
+            <a v-if="website" :href="website" target="_blank" rel="noopener noreferrer" @click="onWebsiteClick">
               {{ program.institution.website }}<span class="visually-hidden"> ({{ t('detail.meta.newTab') }})</span>
             </a>
             <span v-else data-test="website-text">{{ program.institution.website }}</span>

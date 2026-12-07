@@ -3,6 +3,7 @@
 // coming soon. A step goes live by flipping `available`, without redoing the layout.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { trackCtaClick } from '../analytics'
 import { loadResults } from '../placement/result'
 import { useLocalePrefix } from '../programs'
 
@@ -50,7 +51,12 @@ const lastDate = last ? new Intl.DateTimeFormat(locale.value, { dateStyle: 'medi
         <p v-if="step.key === 'english' && last" class="last">
           {{ t('home.lastResult', { level: lastLevel, date: lastDate }) }}
         </p>
-        <RouterLink v-if="step.available && step.to" :to="step.to" class="cta">
+        <RouterLink
+          v-if="step.available && step.to"
+          :to="step.to"
+          class="cta"
+          @click="trackCtaClick({ cta_id: `home_step_${step.key}`, destination: step.to, locale })"
+        >
           {{ step.key === 'english' && last ? t('home.steps.english.again') : t(`home.steps.${step.key}.cta`) }}
         </RouterLink>
       </li>

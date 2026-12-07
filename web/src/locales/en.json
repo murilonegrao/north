@@ -69,6 +69,7 @@
     "privacy": "Privacy",
     "terms": "Terms of use",
     "cookies": "Cookies",
+    "consent": "Cookie preferences",
     "legal": "Legal"
   },
   "badge": {
@@ -441,7 +442,30 @@
     },
     "cookies": {
       "pageTitle": "Cookie policy",
-      "pageDescription": "What North keeps in your browser: essential items only, no cookies on the public site, no analytics or advertising."
+      "pageDescription": "What North keeps in your browser: essential items, consent preferences, and optional Google measurement when enabled."
+    }
+  },
+  "consent": {
+    "regionLabel": "Cookie and measurement preferences",
+    "title": "Privacy and measurement preferences",
+    "body": "North uses essential browser storage for language, theme, and local placement results. Optional Google measurement and advertising cookies stay off unless you allow them. Read the",
+    "policyLink": "Cookie policy",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "customize": "Preferences",
+    "save": "Save preferences",
+    "close": "Close",
+    "essential": {
+      "title": "Essential (always active)",
+      "description": "Language, theme, placement results kept only in your browser, and your consent choice."
+    },
+    "analytics": {
+      "title": "Analytics",
+      "description": "Aggregated usage measurement (Google Analytics / Tag Manager) to understand which catalogs and filters help visitors. No personal identification."
+    },
+    "ads": {
+      "title": "Advertising",
+      "description": "Campaign measurement and conversion signals (Google Ads). Off by default until you allow it."
     }
   }
 }

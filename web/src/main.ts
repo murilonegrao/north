@@ -6,8 +6,10 @@ import './styles/tokens.css'
 import './styles/base.css'
 
 import { createApp } from 'vue'
+import { initGoogleTracking } from './analytics'
 import App from './App.vue'
 import { i18n } from './i18n'
 import { router } from './router'
 
+initGoogleTracking()
 createApp(App).use(i18n).use(router).mount('#app')

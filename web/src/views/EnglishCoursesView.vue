@@ -6,6 +6,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { trackCtaClick, trackFilterApply } from '../analytics'
 import { getFacets, listCourses } from '../api/client'
 import { CEFR_BANDS, type CourseList, type CourseSummary, EXAMS, type Facets } from '../api/types'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -73,10 +74,22 @@ function navigate(next: CourseFilters) {
   router.replace({ query: toCourseUrlQuery(next) })
 }
 function change(changes: Partial<CourseFilters>) {
-  navigate({ ...filters.value, ...changes, page: 1 })
+  const next = { ...filters.value, ...changes, page: 1 }
+  navigate(next)
+  // Never send the user's browser-local placement band (BR-19).
+  trackFilterApply({
+    catalog: 'english_courses',
+    filter_keys: Object.keys(changes),
+    active_count: activeCourseFilterCount(next),
+  })
 }
 function clearFilters() {
   navigate({ mine: false, page: 1 })
+  trackFilterApply({
+    catalog: 'english_courses',
+    filter_keys: ['clear'],
+    active_count: 0,
+  })
 }
 function selectValue(event: Event): string | undefined {
   return (event.target as HTMLSelectElement).value || undefined
@@ -140,7 +153,10 @@ const ilepNote = (c: CourseSummary) => c.intl_authorization.notes.find((n) => n.
       <p v-if="myBand" class="hint">{{ t('courses.filters.mineHint', { level: myBand }) }}</p>
       <p v-else class="hint">
         {{ t('courses.filters.mineNone') }}
-        <RouterLink :to="`/${prefix}/placement`">{{ t('courses.filters.mineTest') }}</RouterLink>
+        <RouterLink
+          :to="`/${prefix}/placement`"
+          @click="trackCtaClick({ cta_id: 'courses_placement_test', destination: `/${prefix}/placement`, locale })"
+        >{{ t('courses.filters.mineTest') }}</RouterLink>
       </p>
     </div>
 

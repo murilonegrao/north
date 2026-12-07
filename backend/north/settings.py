@@ -2,10 +2,30 @@
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_GTM_ID_RE = re.compile(r"^GTM-[A-Z0-9]+$")
+_GA4_ID_RE = re.compile(r"^G-[A-Z0-9]+$")
+_ADS_ID_RE = re.compile(r"^AW-[A-Z0-9]+$")
+_ADS_LABEL_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+_VERIFICATION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,256}$")
+
+
+def _clean_optional(value: str | None, pattern: re.Pattern[str], name: str) -> str | None:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    if not pattern.fullmatch(cleaned):
+        raise ValueError(f"invalid {name} format")
+    return cleaned
 
 
 class Settings(BaseSettings):
@@ -52,6 +72,73 @@ class Settings(BaseSettings):
     # Sender, e.g. "North <north@harpia.info>"; the address must be the SMTP account's.
     mail_from: str | None = None
     mail_reply_to: str | None = None
+
+    # ---- Google products & SEO (docs/google-seo-setup.md).
+    # All optional; when unset, no Google scripts, verification meta, or consent banner render.
+    gtm_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_GTM_ID", "GTM_ID", "gtm_id"),
+    )
+    ga4_measurement_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_GA4_MEASUREMENT_ID", "GA4_MEASUREMENT_ID",
+                                      "ga4_measurement_id"),
+    )
+    google_ads_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_GOOGLE_ADS_ID", "GOOGLE_ADS_ID", "google_ads_id"),
+    )
+    google_ads_conversion_label: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_GOOGLE_ADS_CONVERSION_LABEL",
+                                      "GOOGLE_ADS_CONVERSION_LABEL",
+                                      "google_ads_conversion_label"),
+    )
+    google_site_verification: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_GOOGLE_SITE_VERIFICATION",
+                                      "GOOGLE_SITE_VERIFICATION",
+                                      "google_site_verification"),
+    )
+
+    @field_validator("gtm_id", mode="before")
+    @classmethod
+    def _validate_gtm_id(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _GTM_ID_RE, "gtm_id")
+
+    @field_validator("ga4_measurement_id", mode="before")
+    @classmethod
+    def _validate_ga4_id(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _GA4_ID_RE, "ga4_measurement_id")
+
+    @field_validator("google_ads_id", mode="before")
+    @classmethod
+    def _validate_ads_id(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _ADS_ID_RE, "google_ads_id")
+
+    @field_validator("google_ads_conversion_label", mode="before")
+    @classmethod
+    def _validate_ads_label(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _ADS_LABEL_RE, "google_ads_conversion_label")
+
+    @field_validator("google_site_verification", mode="before")
+    @classmethod
+    def _validate_site_verification(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _VERIFICATION_RE, "google_site_verification")
+
+    def canonical_public_url(self) -> str:
+        return self.public_url.strip().rstrip("/")
+
+    def google_tracking_mode(self) -> Literal["gtm", "gtag", "none"]:
+        """Load via GTM when GTM_ID is set (never duplicate with gtag.js); otherwise gtag.js."""
+        if self.gtm_id:
+            return "gtm"
+        if self.ga4_measurement_id or self.google_ads_id:
+            return "gtag"
+        return "none"
+
+    def google_tracking_enabled(self) -> bool:
+        return self.google_tracking_mode() != "none"
 
     def mail_configured(self) -> bool:
         return bool(self.smtp_host and self.mail_from)

@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { trackFilterApply } from '../analytics'
 import { getFacets, listPrograms } from '../api/client'
 import { type Facets, type ProgramList, SORT_KEYS, type SortKey } from '../api/types'
 import CompletionsText from '../components/CompletionsText.vue'
@@ -88,15 +89,42 @@ function navigate(next: Filters) {
   router.replace({ query: toUrlQuery(next, extra) })
 }
 function onChange(changes: Partial<Filters>) {
-  navigate({ ...filters.value, ...changes, page: 1 }) // any filter change goes back to page 1
+  const next = { ...filters.value, ...changes, page: 1 }
+  navigate(next) // any filter change goes back to page 1
+  trackFilterApply({
+    catalog: 'programs',
+    filter_keys: Object.keys(changes),
+    active_count: activeFilterCount(next),
+    has_query: Boolean(next.q.trim()),
+    sort: next.sort,
+    order: next.order,
+  })
 }
 function clearFilters() {
-  navigate(clearedFilters(filters.value))
+  const next = clearedFilters(filters.value)
+  navigate(next)
+  trackFilterApply({
+    catalog: 'programs',
+    filter_keys: ['clear'],
+    active_count: 0,
+    has_query: false,
+    sort: next.sort,
+    order: next.order,
+  })
 }
 
 // Sorting: picking a field starts in its natural order (cheapest first, most graduates first).
 function setSort(key: SortKey) {
-  navigate({ ...filters.value, sort: key, order: DEFAULT_ORDER[key], page: 1 })
+  const next = { ...filters.value, sort: key, order: DEFAULT_ORDER[key], page: 1 }
+  navigate(next)
+  trackFilterApply({
+    catalog: 'programs',
+    filter_keys: ['sort'],
+    active_count: activeFilterCount(next),
+    has_query: Boolean(next.q.trim()),
+    sort: next.sort,
+    order: next.order,
+  })
 }
 function toggleOrder() {
   navigate({ ...filters.value, order: filters.value.order === 'asc' ? 'desc' : 'asc', page: 1 })

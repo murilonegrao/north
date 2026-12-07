@@ -4,6 +4,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { trackOutboundClick, trackProgramView } from '../analytics'
 import { ApiError, getCourse } from '../api/client'
 import type { CourseDetail } from '../api/types'
 import StatusBadge from '../components/StatusBadge.vue'
@@ -12,6 +13,7 @@ import VerifiedField from '../components/VerifiedField.vue'
 import { EXAM_NAMES, LIST_NAMES } from '../courses'
 import { formatDate, formatNumber, keyOf, safeHttpUrl } from '../format'
 import { useLocalePrefix } from '../programs'
+import { courseJsonLd, syncPublicSeo } from '../seo'
 
 const { t, te, locale } = useI18n()
 const route = useRoute()
@@ -45,10 +47,36 @@ const course = computed(() => (load.value.state === 'ok' ? load.value.data : nul
 function setPageMeta() {
   const c = course.value
   if (!c) return
-  document.title = t('courses.detail.pageTitle', { title: c.title, provider: c.institution.name })
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('courses.pageDescription'))
+  const title = t('courses.detail.pageTitle', { title: c.title, provider: c.institution.name })
+  const description = t('courses.pageDescription')
+  const origin = window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin.replace(/\/$/, '')
+    : 'https://north.harpia.info'
+  syncPublicSeo({
+    path: route.path,
+    localeCode: locale.value,
+    title,
+    description,
+    extraJsonLd: [courseJsonLd(c, `${origin}${route.path}`)],
+  })
 }
 watch([course, locale, () => route.fullPath], setPageMeta, { flush: 'post' })
+
+let lastViewedId = ''
+watch(course, (c) => {
+  if (!c || c.id === lastViewedId) return
+  lastViewedId = c.id
+  trackProgramView({
+    program_id: c.id,
+    kind: c.kind,
+    country: c.country,
+    status: c.intl_authorization.status,
+  })
+})
+
+function onRuleSourceClick(url: string) {
+  trackOutboundClick({ link_type: 'rule_source', url, program_id: course.value?.id })
+}
 
 const num = (n: number) => formatNumber(n, locale.value)
 const date = (value: string) => formatDate(value, locale.value)
@@ -117,7 +145,13 @@ function sourceFileText(source: { file_version: string; uploaded_at: string; row
           <template #note>
             <p v-for="note in course.intl_authorization.notes" :key="note.code" class="note notice" data-test="rule-note">
               {{ noteText(note.code) }}
-              <a v-if="safeHttpUrl(note.source_url)" :href="note.source_url" target="_blank" rel="noopener noreferrer">
+              <a
+                v-if="safeHttpUrl(note.source_url)"
+                :href="note.source_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="onRuleSourceClick(note.source_url)"
+              >
                 {{ t('detail.meta.source') }}<span class="visually-hidden"> ({{ t('detail.meta.newTab') }})</span>
               </a>
               <span class="muted"> · {{ t('detail.meta.checked', { date: date(note.checked_on) }) }}</span>

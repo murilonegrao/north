@@ -4,20 +4,36 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import logging
 import re
-from collections.abc import Awaitable, Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from north import __version__
 from north.api.admin import router as admin_router
 from north.api.programs import router as programs_router
-from north.repository.db import DatabaseNotConfigured
+from north.api.seo import (
+    GOOGLE_CONNECT_HOSTS,
+    GOOGLE_FRAME_HOSTS,
+    GOOGLE_IMG_HOSTS,
+    GOOGLE_SCRIPT_HOSTS,
+    parse_public_route,
+    render_robots_txt,
+    render_sitemap_xml,
+    render_spa_html,
+)
+from north.repository.db import DatabaseNotConfigured, get_sessionmaker, session_scope
 from north.settings import get_settings
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="North API",
@@ -36,24 +52,49 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
-_INLINE_SCRIPT = re.compile(r"<script\b(?![^>]*\bsrc\s*=)[^>]*>(.*?)</script>", re.S | re.I)
+_INLINE_SCRIPT = re.compile(
+    r"<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*['\"]?application/(?:ld\+)?json\b)[^>]*>(.*?)</script>",
+    re.S | re.I,
+)
 
 
 def inline_script_hashes(html: str) -> list[str]:
-    """CSP source expressions (``'sha256-…'``) for every inline ``<script>`` in ``html``."""
+    """CSP source expressions (``'sha256-…'``) for every executable inline ``<script>``."""
     return ["'sha256-" + base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'"
             for body in _INLINE_SCRIPT.findall(html)]
 
 
-def content_security_policy(script_hashes: Iterable[str] = (), *, script_hosts: str = "",
-                            style_extra: str = "", img_extra: str = "") -> str:
-    """The SPA policy; the Swagger page adds its CDN through the keyword arguments."""
+def content_security_policy(
+    script_hashes: Iterable[str] = (),
+    *,
+    script_hosts: str = "",
+    style_extra: str = "",
+    img_extra: str = "",
+    connect_extra: str = "",
+    frame_src: str = "",
+) -> str:
+    """The SPA policy; Swagger and optional Google tags add hosts via keyword arguments."""
     script = " ".join(["'self'", *script_hashes, *filter(None, [script_hosts])])
     style = " ".join(filter(None, ["'self'", style_extra]))
     img = " ".join(filter(None, ["'self' data:", img_extra]))
-    return (f"default-src 'self'; script-src {script}; style-src {style}; img-src {img}; "
-            "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; "
-            "form-action 'self'; object-src 'none'")
+    connect = " ".join(filter(None, ["'self'", connect_extra]))
+    directives = [
+        "default-src 'self'",
+        f"script-src {script}",
+        f"style-src {style}",
+        f"img-src {img}",
+        "font-src 'self'",
+        f"connect-src {connect}",
+    ]
+    if frame_src:
+        directives.append(f"frame-src {frame_src}")
+    directives.extend([
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+    ])
+    return "; ".join(directives)
 
 
 # Without a web build only the API answers; JSON needs no script at all.
@@ -78,19 +119,20 @@ async def _security_headers(request: Request,
                             call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     path = request.url.path
     is_admin = path.startswith(("/api/admin", "/admin"))
+    is_api = path == "/api" or path.startswith("/api/")
     if is_admin and request.method in UNSAFE_METHODS and cross_site(request):
         response: Response = JSONResponse({"detail": "cross-site request refused"},
                                           status_code=403)
     else:
         response = await call_next(request)
-    if is_admin:
-        # Never indexed, never cached (a shared cache must not keep admin data).
+    if is_admin or is_api:
+        # Never indexed; admin API is never cached (a shared cache must not keep admin data).
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
         if path.startswith("/api/admin"):
             response.headers["Cache-Control"] = "no-store"
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
-    # A route may set its own policy (the Swagger page does); the SPA policy is the default.
+    # A route may set its own policy (Swagger, or public SPA when Google tracking is enabled).
     response.headers.setdefault("Content-Security-Policy", request.app.state.csp)
     return response
 
@@ -126,11 +168,62 @@ def health() -> dict[str, str]:
     return {"status": "ok", "version": __version__}
 
 
+@contextmanager
+def _optional_session(application: FastAPI) -> Iterator[Session | None]:
+    """Yield a DB session when configured and reachable, otherwise None."""
+    override = application.dependency_overrides.get(session_scope)
+    if override is not None:
+        result = override()
+        if hasattr(result, "__next__"):
+            try:
+                yield next(result)
+            finally:
+                result.close()
+        else:
+            yield result
+        return
+
+    if not get_settings().database_url:
+        yield None
+        return
+
+    try:
+        with get_sessionmaker()() as session:
+            yield session
+    except (DatabaseNotConfigured, SQLAlchemyError):
+        logger.warning("SEO route fell back without database access", exc_info=True)
+        yield None
+
+
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], include_in_schema=False)
+def robots_txt() -> PlainTextResponse:
+    return PlainTextResponse(
+        render_robots_txt(get_settings()),
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+def sitemap_xml() -> Response:
+    with _optional_session(app) as db:
+        try:
+            body = render_sitemap_xml(get_settings(), db)
+        except SQLAlchemyError:
+            logger.warning("sitemap.xml query failed; serving static URLs only", exc_info=True)
+            body = render_sitemap_xml(get_settings(), None)
+    return Response(
+        content=body,
+        media_type="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
 def mount_web(application: FastAPI, dist: Path) -> None:
     """Serve the Vue build: hashed assets, loose root files, and index.html for any other path.
 
-    The CSP allows exactly the inline scripts of this build's index.html (the theme script),
-    hashed here at startup so the policy never drifts from the file.
+    The base CSP allows exactly the inline scripts of this build's index.html (the theme script),
+    hashed here at startup so the policy never drifts from the file. Public HTML responses also
+    receive route-specific SEO metadata, JSON-LD, and optional Google tags from runtime settings.
     """
     index = (dist / "index.html").read_text(encoding="utf-8")
     application.state.csp = content_security_policy(inline_script_hashes(index))
@@ -140,14 +233,42 @@ def mount_web(application: FastAPI, dist: Path) -> None:
     root_files = {f.name for f in dist.iterdir() if f.is_file() and f.name != "index.html"}
 
     @application.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
-    def spa(path: str) -> FileResponse:
+    def spa(path: str, request: Request) -> Response:
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404)
-        # Loose files at the build root (favicon and similar); simple names only.
+        # Loose files at the build root (favicon, og-north.png and similar); simple names only.
         if path in root_files:
             return FileResponse(dist / path)
+        settings = get_settings()
+        route_path = "/" + path
+        route = parse_public_route(route_path, request.query_params)
+        if route.entity_id is not None and not route.is_admin:
+            with _optional_session(application) as db:
+                try:
+                    rendered, extra_headers = render_spa_html(
+                        index, route_path, request.query_params, settings, db
+                    )
+                except SQLAlchemyError:
+                    logger.warning("SPA SEO lookup failed; using route fallback", exc_info=True)
+                    rendered, extra_headers = render_spa_html(
+                        index, route_path, request.query_params, settings, None
+                    )
+        else:
+            rendered, extra_headers = render_spa_html(
+                index, route_path, request.query_params, settings, None
+            )
+
+        headers = {"Cache-Control": "no-cache", **extra_headers}
+        if not route.is_admin and settings.google_tracking_enabled() and "</head>" in index.lower():
+            headers["Content-Security-Policy"] = content_security_policy(
+                inline_script_hashes(rendered),
+                script_hosts=GOOGLE_SCRIPT_HOSTS,
+                img_extra=GOOGLE_IMG_HOSTS,
+                connect_extra=GOOGLE_CONNECT_HOSTS,
+                frame_src=GOOGLE_FRAME_HOSTS,
+            )
         # The shell is never cached: files under /assets carry a hash in their name, it does not.
-        return FileResponse(dist / "index.html", headers={"Cache-Control": "no-cache"})
+        return HTMLResponse(rendered, headers=headers)
 
 
 _dist = get_settings().web_dist_dir()

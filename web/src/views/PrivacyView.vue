@@ -48,7 +48,11 @@ const sections = [
     <h2 id="resumo">2. Resumo</h2>
     <ul>
       <li>Para usar o site público você não cria conta e não informa nome, e-mail nem qualquer outro dado.</li>
-      <li>O site público não usa cookies, nem ferramentas de medição de audiência, nem publicidade.</li>
+      <li>
+        Por padrão, o site público não usa cookies de medição nem publicidade; se a medição opcional do Google
+        estiver habilitada na implantação, ela só usa cookies mediante o seu consentimento explícito por
+        categoria (Google Consent Mode v2), sem envio de dados pessoais de identificação.
+      </li>
       <li>
         O resultado do teste de nivelamento de inglês, o idioma e o tema escolhidos ficam só no seu navegador
         e não são enviados para nós.
@@ -144,6 +148,11 @@ const sections = [
         Hostinger (servidor de e-mail): envia os e-mails da área administrativa. Recebe o destinatário, o
         assunto e o conteúdo de cada mensagem.
       </li>
+      <li>
+        Google LLC (opcional, apenas quando configurado pelo operador nas páginas públicas e conforme o seu
+        consentimento no aviso de preferências): Google Tag Manager, Google Analytics 4 e Google Ads, para
+        estatísticas agregadas de uso e medição de campanhas, sem envio de dados pessoais identificáveis.
+      </li>
       <li>Autoridades, quando a lei ou uma ordem judicial obrigar.</li>
     </ul>
     <p>
@@ -153,8 +162,10 @@ const sections = [
 
     <h2 id="internacional">7. Transferência internacional</h2>
     <p>
-      A Cloudflare tem rede global e pode tratar os dados técnicos de conexão fora do Brasil. Essa
-      transferência se apoia nas garantias contratuais do fornecedor, conforme o art. 33 da LGPD.
+      A Cloudflare tem rede global e pode tratar os dados técnicos de conexão fora do Brasil. Quando a
+      medição opcional do Google estiver habilitada e autorizada por você, a Google LLC também pode tratar
+      dados agregados de medição fora do Brasil. Essas transferências se apoiam nas garantias contratuais dos
+      fornecedores, conforme o art. 33 da LGPD.
     </p>
 
     <h2 id="retencao">8. Por quanto tempo guardamos</h2>
@@ -205,11 +216,12 @@ const sections = [
 
     <h2 id="cookies">11. Cookies e armazenamento no navegador</h2>
     <p>
-      O site público não usa cookies. A área administrativa usa um único cookie essencial, de sessão
-      (<code>__Host-north_admin</code>), criado só quando alguém da equipe entra; ele não serve para
-      rastrear e some ao sair ou quando a sessão expira. O armazenamento local do navegador guarda só o que
-      está na seção 3 e, para a equipe, o idioma da área administrativa. A lista completa, com nome,
-      finalidade e duração de cada item, está na
+      Por padrão, o site público não grava cookies. A área administrativa usa um único cookie essencial, de
+      sessão (<code>__Host-north_admin</code>), criado só quando alguém da equipe entra; ele não serve para
+      rastrear e some ao sair ou quando a sessão expira. Quando as ferramentas opcionais do Google estiverem
+      habilitadas, cookies de análise ou publicidade só são ativados após o seu aceite no aviso de
+      preferências (e a escolha fica em <code>north.consent</code>). A lista completa, com nome, finalidade e
+      duração de cada item, está na
       <RouterLink :to="`/${prefix}/cookies`">Política de cookies</RouterLink>.
     </p>
 
@@ -218,6 +230,9 @@ const sections = [
       Quando esta política mudar, publicamos a nova versão nesta página com a data de atualização. Veja
       também os <RouterLink :to="`/${prefix}/terms`">Termos de uso</RouterLink>.
     </p>
-    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão; no mesmo dia, link para a Política de cookies.</p>
+    <p class="history">
+      Histórico: 4 de dezembro de 2026, primeira versão e link para a Política de cookies; 6 de dezembro de
+      2026, inclusão das regras de medição opcional do Google com Consent Mode v2.
+    </p>
   </LegalPage>
 </template>

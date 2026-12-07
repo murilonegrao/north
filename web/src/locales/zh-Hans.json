@@ -72,6 +72,7 @@
     "privacy": "隐私",
     "terms": "使用条款",
     "cookies": "Cookie",
+    "consent": "Cookie 偏好设置",
     "legal": "法律"
   },
   "badge": {
@@ -444,7 +445,30 @@
     },
     "cookies": {
       "pageTitle": "Cookie 政策",
-      "pageDescription": "North 在你的浏览器中保存的内容：仅限必要项目，公开网站不使用 Cookie，没有统计分析或广告。"
+      "pageDescription": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 测量。"
+    }
+  },
+  "consent": {
+    "regionLabel": "Cookie 与测量偏好设置",
+    "title": "隐私与测量偏好",
+    "body": "North 仅使用必要的浏览器存储来保存语言、主题和本地分级测试结果。可选的 Google 统计与广告 Cookie 默认关闭，除非你主动同意。请阅读",
+    "policyLink": "Cookie 政策",
+    "acceptAll": "全部接受",
+    "rejectAll": "全部拒绝",
+    "customize": "偏好设置",
+    "save": "保存偏好",
+    "close": "关闭",
+    "essential": {
+      "title": "必要项目（始终启用）",
+      "description": "语言、主题、仅保存在你浏览器中的测试结果，以及你的同意选择。"
+    },
+    "analytics": {
+      "title": "统计分析",
+      "description": "汇总的使用测量（Google Analytics / Tag Manager），用于了解哪些目录和筛选器更有帮助。不包含个人身份信息。"
+    },
+    "ads": {
+      "title": "广告测量",
+      "description": "广告系列与转化测量（Google Ads）。在你同意之前默认关闭。"
     }
   }
 }

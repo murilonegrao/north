@@ -72,6 +72,7 @@
     "privacy": "Privacidad",
     "terms": "Términos de uso",
     "cookies": "Cookies",
+    "consent": "Preferencias de cookies",
     "legal": "Legal"
   },
   "badge": {
@@ -444,7 +445,30 @@
     },
     "cookies": {
       "pageTitle": "Política de cookies",
-      "pageDescription": "Lo que North guarda en tu navegador: solo elementos esenciales, ninguna cookie en el sitio público, sin analítica ni publicidad."
+      "pageDescription": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google cuando está activada."
+    }
+  },
+  "consent": {
+    "regionLabel": "Preferencias de cookies y medición",
+    "title": "Preferencias de privacidad y medición",
+    "body": "North usa almacenamiento esencial del navegador para el idioma, el tema y los resultados locales de la prueba de nivel. Las cookies opcionales de medición y publicidad de Google permanecen desactivadas salvo que las autorices. Consulta la",
+    "policyLink": "Política de cookies",
+    "acceptAll": "Aceptar todo",
+    "rejectAll": "Rechazar todo",
+    "customize": "Preferencias",
+    "save": "Guardar preferencias",
+    "close": "Cerrar",
+    "essential": {
+      "title": "Esenciales (siempre activas)",
+      "description": "Idioma, tema, resultados de la prueba guardados solo en tu navegador y tu elección de consentimiento."
+    },
+    "analytics": {
+      "title": "Analítica",
+      "description": "Medición agregada de uso (Google Analytics / Tag Manager) para entender qué catálogos y filtros ayudan más. Sin identificación personal."
+    },
+    "ads": {
+      "title": "Publicidad",
+      "description": "Medición de campañas y conversiones (Google Ads). Desactivada por defecto hasta que la autorices."
     }
   }
 }
