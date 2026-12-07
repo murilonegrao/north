@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 
 from north import __version__
 from north.api.app import app
+from north.telemetry import FASTAPI_TELEMETRY_OFF
 
 client = TestClient(app)
 
@@ -26,7 +27,7 @@ def test_spa_fallback(tmp_path) -> None:
     (tmp_path / "assets" / "app-123.js").write_text("console.log(1)")
     (tmp_path / "index.html").write_text("<!doctype html><div id=app></div>")
     (tmp_path / "favicon.svg").write_text("<svg/>")
-    web = FastAPI()
+    web = FastAPI(telemetry=FASTAPI_TELEMETRY_OFF)
     mount_web(web, tmp_path)
     c = TestClient(web)
 

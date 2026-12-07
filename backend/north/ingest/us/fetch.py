@@ -44,6 +44,7 @@ from typing import Any
 from north.ingest.us.common import sha256_file, sha256_files
 from north.ingest.us.sevp_pdf import date_from_filename
 from north.ingest.us.zipguard import check_member
+from north.telemetry.http_client import client_call
 
 USER_AGENT = "north-data-fetch/0.2 (+https://github.com/murilonegrao/north)"
 MAX_BYTES = 512 << 20
@@ -161,13 +162,21 @@ class Fetcher:
         h = {"User-Agent": USER_AGENT, **(headers or {})}
         last: Exception | None = None
         for attempt in range(1, self.tries + 1):
-            req = urllib.request.Request(url, data=data, method=method, headers=h)
+            sent = dict(h)  # gets traceparent for this attempt
             try:
-                with self.opener(req, TIMEOUT) as r:
-                    body = r.read(MAX_BYTES + 1)
-                    if len(body) > MAX_BYTES:
-                        raise ValueError(f"over {MAX_BYTES} bytes; refusing")
-                    return Response(r.status, {k.lower(): v for k, v in r.headers.items()}, body)
+                with client_call(method, url, sent, attempt=attempt) as call:
+                    req = urllib.request.Request(url, data=data, method=method, headers=sent)
+                    try:
+                        with self.opener(req, TIMEOUT) as r:
+                            call.status = r.status
+                            body = r.read(MAX_BYTES + 1)
+                            if len(body) > MAX_BYTES:
+                                raise ValueError(f"over {MAX_BYTES} bytes; refusing")
+                            return Response(r.status, {k.lower(): v for k, v in r.headers.items()},
+                                            body)
+                    except urllib.error.HTTPError as e:
+                        call.status = e.code
+                        raise
             except urllib.error.HTTPError as e:
                 if e.code == 304:
                     return Response(304, {}, b"")

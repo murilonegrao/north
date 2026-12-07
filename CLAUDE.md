@@ -29,6 +29,7 @@ North maps US master's programs for international students who bring their famil
 - `backend/north/ingest/<country>/` reads **uploaded official files** (FR-26); government sites block scripts, so automatic download is optional.
 - Admin area (record 0006): `backend/north/auth/` (passwords, TOTP, sessions), `backend/north/jobs/` (Postgres queue, worker `python -m north.jobs.worker`, registry), `backend/north/api/admin/`, `web/src/admin/` (lazy chunk, en + pt-BR only). Country job kinds live in `ingest/<country>/jobs.py`.
 - Email (record 0007): `backend/north/mail/` (outbox, SMTP sender thread of the worker, plain-text templates in `mail/locales/`). The web process only queues; it never talks to SMTP. Links use `NORTH_PUBLIC_URL`, never the request host.
+- Telemetry (record 0010): `backend/north/telemetry/` (OpenTelemetry setup, HTTP/DB/job spans, metrics, JSON logs). Only the standard `OTEL_*` variables; no endpoint = off. Every span or metric attribute must be in `ALLOWED_ATTRIBUTES` and never personal data; an autouse test fixture fails any test that leaks one. Do not turn on FastAPI's built-in telemetry or contrib auto-instrumentation.
 - The web app is Vue 3 + TypeScript. CSS uses logical properties (`margin-inline`, not `margin-left`) so right-to-left languages work.
 - Visual identity is **A Forja** (record 0003): one accent, ember `#D96C2C`; tokens in `web/src/styles/tokens.css`. Do not add colors; fix the hierarchy instead.
 

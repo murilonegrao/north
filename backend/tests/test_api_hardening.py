@@ -17,6 +17,7 @@ import north
 from north.api.app import app, inline_script_hashes, mount_web
 from north.repository.db import DatabaseNotConfigured, session_scope
 from north.repository.models import Program
+from north.telemetry import FASTAPI_TELEMETRY_OFF
 
 
 @pytest.fixture
@@ -106,7 +107,7 @@ def test_spa_csp_hashes_the_inline_theme_script(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text(
         f"<!doctype html><head><script>{script}</script>"
         '<script type="module" src="/assets/app.js"></script></head><div id=app></div>')
-    web = FastAPI()
+    web = FastAPI(telemetry=FASTAPI_TELEMETRY_OFF)
     web.state.csp = ""
     mount_web(web, tmp_path)
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
@@ -224,7 +225,7 @@ def test_unregistered_state_matches_nothing(client: TestClient) -> None:
 
 def test_head_on_spa_and_docs(tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text("<!doctype html><script>1</script><div id=app></div>")
-    web = FastAPI()
+    web = FastAPI(telemetry=FASTAPI_TELEMETRY_OFF)
     mount_web(web, tmp_path)
     r = TestClient(web).head("/en/programs")
     assert r.status_code == 200 and r.content == b""

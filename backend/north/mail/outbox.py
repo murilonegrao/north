@@ -13,6 +13,7 @@ import re
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from north import telemetry
 from north.mail import messages
 from north.repository.models import EmailOutbox, Job, User
 from north.settings import Settings, get_settings
@@ -35,7 +36,8 @@ def queue(db: Session, kind: str, to: str, *, locale: str = "en", user: User | N
     subject, body = messages.render(kind, locale, public_url=settings.public_url, **values)
     row = EmailOutbox(kind=kind, to_addr=to, subject=subject, body=body,
                       user_id=user.id if user else None,
-                      sensitive=kind in messages.SENSITIVE)
+                      sensitive=kind in messages.SENSITIVE,
+                      traceparent=telemetry.current_traceparent())
     db.add(row)
     return row
 

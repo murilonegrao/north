@@ -33,6 +33,7 @@ updated: 2026-11-22
 | 1.6 | 2026-11-22 | Murilo | email from the admin area (record 0007): new FR-27; FR-25 allows password reset by email with the second factor still required |
 | 2.0 | 2026-11-22 | Murilo | scope change after elicitation round 3 (record 0008): English placement test, Ireland (English courses and higher education at NFQ 6–10) and every US award level and field; new SO6–SO9, FR-28 to FR-35, NFR-17 to NFR-19, BR-18 to BR-21; FR-02, FR-03, FR-10, FR-11, FR-16, FR-20, FR-21, FR-26, NFR-02, C-09, BR-01, BR-04, BR-07, BR-08, BR-11 and BR-17 changed; new user class and persona update |
 | 2.1 | 2026-11-22 | Murilo | contacts from official lists (ILEP, TrustEd, DAPIP, IPEDS HD) kept privately for the admin (record 0009): NFR-10, FR-05 and FR-30 changed |
+| 2.2 | 2026-12-06 | Murilo | observability with OpenTelemetry (record 0010): new NFR-20 and Q35 |
 
 ---
 
@@ -243,6 +244,7 @@ The four reports agreed on: the program as the unit; the immigration filter befo
 | Q32 | Listening audio | pre-generated files (T22) | FR-28 |
 | Q33 | Placement → course filter | now (T23) | FR-35 |
 | Q34 | CEFR descriptors | none quoted until the licence is read (T24) | NFR-18 |
+| Q35 | Observability | OpenTelemetry traces and metrics over OTLP/HTTP to the cluster Collector, JSON logs on stdout with trace ids, closed list of attributes, no personal data (record 0010) | NFR-20 |
 
 ### 3.5 Techniques not used
 Interviews and surveys with other students are deferred until after the MVP. For now the sponsor is the only target user.
@@ -387,6 +389,7 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | NFR-17 | Transparency | the placement result always says it is an estimate, names the skills tested and the ones not tested, and cites the official table and check date behind every test range; no test owner's document, prose or logo is reproduced | Must | UI review + test |
 | NFR-18 | Maintainability / licensing | placement items are original, versioned (`bank_version`) and validated against `schema/placement-item.schema.json` in CI; no CEFR descriptor or test-owner item is copied | Must | CI + review |
 | NFR-19 | Accessibility | every listening clip has its script available after the answer is given; the test works with keyboard only and at 360 px | Should | manual audit |
+| NFR-20 | Observability / privacy | web and worker send traces and metrics with OpenTelemetry, configured only by the standard `OTEL_*` variables and off when no endpoint is set; logs are one JSON line per event with `trace_id` and `span_id` inside a span; spans, metric points and log lines never carry personal data, secrets, query strings or SQL values, only the attributes of a closed list (record 0010) | Must | telemetry test with in-memory exporters on every test |
 | NFR-16 | Recoverability | since curated data lives in the database (A1), the database has a daily backup with a restore test before curated data enters production | Must | restore test |
 
 ### 5.2 Constraints

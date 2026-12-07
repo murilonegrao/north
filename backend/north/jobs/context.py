@@ -10,6 +10,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session, sessionmaker
 
+from north import telemetry
 from north.jobs import queue
 
 
@@ -37,8 +38,9 @@ class JobContext:
         with self._lock:
             if self._log_db is None:
                 self._log_db = self.sessions()
-            for part in str(line).splitlines() or [""]:
-                queue.append_log(self._log_db, self.job_id, part)
+            with telemetry.without_db_spans():  # one row per line: no span per insert
+                for part in str(line).splitlines() or [""]:
+                    queue.append_log(self._log_db, self.job_id, part)
         self.checkpoint()
 
     def checkpoint(self) -> None:

@@ -19,6 +19,7 @@ from north.api.seo import ROUTE_META, SEO_LOCALES, STATIC_PUBLIC_SUFFIXES, rende
 from north.repository.db import session_scope
 from north.repository.models import Program
 from north.settings import Settings, get_settings
+from north.telemetry import FASTAPI_TELEMETRY_OFF
 from tests.conftest import REPO
 
 SAMPLE_INDEX = """<!doctype html>
@@ -47,7 +48,7 @@ def _clear_settings_cache() -> Iterator[None]:
 def _mount_test_app(tmp_path: Path) -> TestClient:
     (tmp_path / "index.html").write_text(SAMPLE_INDEX, encoding="utf-8")
     (tmp_path / "og-north.png").write_bytes(b"\x89PNG\r\n\x1a\n")
-    web = FastAPI()
+    web = FastAPI(telemetry=FASTAPI_TELEMETRY_OFF)
     web.state.csp = ""
     mount_web(web, tmp_path)
     return TestClient(web)

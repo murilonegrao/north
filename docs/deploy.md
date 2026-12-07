@@ -49,6 +49,42 @@ The worker egress policy allows port 465. `NORTH_PUBLIC_URL` (web and worker) is
 the links in emails. Deliverability needs SPF, DKIM and DMARC for the sending domain at the DNS
 provider. Locally, `docker compose` sends everything to Mailpit (http://localhost:8025).
 
+## Telemetry (record 0010)
+
+Traces and metrics go over OTLP/HTTP to the cluster's OpenTelemetry Collector; logs stay on
+stdout as JSON lines (the Collector reads the pod logs into Loki). The web and the worker
+Deployments set only the standard variables (already in `k3s-gitops/manifests/north/`, none is a
+secret):
+
+| Variable | Value in the cluster | Why |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://otel-collector-opentelemetry-collector.monitoring.svc:4318` | empty or absent = telemetry off, no error, no cost |
+| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` | the only one supported |
+| `OTEL_SERVICE_NAME` | `north` | default `north` |
+| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment=producao,service.namespace=harpia,service.version=sha-<7>` | without `service.version`, the package version is sent |
+| `OTEL_TRACES_SAMPLER` | `parentbased_traceidratio` | follows the caller's decision |
+| `OTEL_TRACES_SAMPLER_ARG` | `1.0` | sampled fraction; lower it if volume grows |
+| `OTEL_SDK_DISABLED` | unset | `true` turns it off even with an endpoint |
+
+Egress: both pods need port 4318 to the Collector (NetworkPolicy in the manifest). On SIGTERM the
+last batch leaves before the process ends. `service.instance.id` is `<pod name>/web` or
+`<pod name>/worker`.
+
+What to look at in Grafana:
+
+- Tempo: `{resource.service.name="north"}`; a job is one trace from `POST /api/admin/jobs`
+  (or a schedule) through `send <kind>` to `process <kind>` in the worker; an email from the
+  request that queued it to `send <email kind>`.
+- Prometheus: `http_server_request_duration_seconds_bucket{service_name="north"}` by
+  `http_route`; `north_job_duration_seconds_count` by `north_job_kind`, `north_job_status`;
+  `north_job_queue_wait_seconds_bucket`; `north_emails_total` by `north_email_result`;
+  `north_logins_total` by `north_login_result`; `db_client_connection_count`;
+  `process_memory_usage_bytes`.
+- Loki: `{namespace="north"} | json | trace_id != ""` links each line to its trace.
+
+Never in telemetry: bodies, emails, phones, names, usernames, tokens, cookies, headers, query
+strings, client address, SQL values, exception messages.
+
 ## Alternative for the first load
 
 Restoring a `pg_dump` of a local database also works, but it ships the state of one machine instead of rebuilding from the sources; prefer the Job.

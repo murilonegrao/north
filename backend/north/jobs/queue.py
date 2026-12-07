@@ -8,9 +8,11 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
+from opentelemetry import trace
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
+from north import telemetry
 from north.auth import audit
 from north.jobs import registry
 from north.repository.models import Job, JobLog, Schedule, User
@@ -47,14 +49,26 @@ def enqueue(db: Session, kind: str, params: dict[str, Any] | None, *,
     clean = spec.validate(dict(params or {}))
     if not allow_parallel and (busy := active_of_kind(db, kind)) is not None:
         raise AlreadyActive(busy)
-    job = Job(kind=kind, params=clean, schedule_id=schedule_id,
-              requested_by=actor.id if isinstance(actor, User) else None)
-    db.add(job)
-    db.flush()
-    audit.record(db, "job_enqueued", actor=actor, target=f"job:{job.id}", ip=ip, kind=kind,
-                 params=clean)
-    db.commit()
+    with _producer(kind, schedule_id) as span:
+        job = Job(kind=kind, params=clean, schedule_id=schedule_id,
+                  requested_by=actor.id if isinstance(actor, User) else None,
+                  traceparent=telemetry.current_traceparent())
+        db.add(job)
+        db.flush()
+        span.set_attribute("messaging.message.id", str(job.id))
+        audit.record(db, "job_enqueued", actor=actor, target=f"job:{job.id}", ip=ip, kind=kind,
+                     params=clean)
+        db.commit()
     return job
+
+
+def _producer(kind: str, schedule_id: str | None = None) -> Any:
+    """The span of queuing a job; its traceparent is stored on the row (record 0010)."""
+    attrs = {"messaging.system": "postgresql", "messaging.operation.type": "send",
+             "messaging.destination.name": "jobs", "north.job.kind": kind}
+    if schedule_id:
+        attrs["north.schedule.id"] = schedule_id
+    return telemetry.span(f"send {kind}", kind=trace.SpanKind.PRODUCER, attributes=attrs)
 
 
 def claim(db: Session, worker: str) -> Job | None:
@@ -155,9 +169,13 @@ def run_due_schedules(db: Session) -> list[int]:
         while row.next_run_at <= t:
             row.next_run_at += step
         if active_of_kind(db, row.kind) is None:
-            job = Job(kind=row.kind, params=row.params, schedule_id=row.id)
-            db.add(job)
-            db.flush()
+            # A scheduled run starts its own trace here; the job run continues it.
+            with _producer(row.kind, row.id) as span:
+                job = Job(kind=row.kind, params=row.params, schedule_id=row.id,
+                          traceparent=telemetry.current_traceparent())
+                db.add(job)
+                db.flush()
+                span.set_attribute("messaging.message.id", str(job.id))
             row.last_job_id = job.id
             audit.record(db, "job_enqueued", actor="scheduler", target=f"job:{job.id}",
                          kind=row.kind, schedule=row.id)

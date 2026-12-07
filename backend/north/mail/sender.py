@@ -18,11 +18,14 @@ import threading
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
 
+from opentelemetry import trace
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from north import telemetry
 from north.repository.models import EmailOutbox
 from north.settings import Settings, get_settings
+from north.telemetry import domain as metrics
 
 log = logging.getLogger("north.mail")
 
@@ -89,28 +92,57 @@ def deliver(smtp: smtplib.SMTP, msg: EmailMessage) -> None:
         raise Permanent(f"recipient refused: {refused}")
 
 
-def _settle(row: EmailOutbox, error: str | None, *, permanent: bool = False) -> None:
+def _settle(row: EmailOutbox, error: str | None, *, permanent: bool = False) -> str:
+    """Record the outcome; returns it for the metric: sent, retry or failed."""
     if error is None:
         row.status, row.sent_at, row.last_error = "sent", now(), None
         if row.sensitive:
             row.body = "[removed after sending: it held a single-use link]"
-        return
+        return "sent"
     row.attempts += 1
     row.last_error = error[:500]
     if permanent or row.attempts >= MAX_ATTEMPTS:
         row.status = "failed"
-    else:
-        row.next_attempt_at = now() + dt.timedelta(seconds=RETRY_AFTER[row.attempts - 1])
+        return "failed"
+    row.next_attempt_at = now() + dt.timedelta(seconds=RETRY_AFTER[row.attempts - 1])
+    return "retry"
+
+
+def _send_one(smtp: smtplib.SMTP, row: EmailOutbox, settings: Settings) -> str:
+    """One message in a span that continues the trace that queued it. Attributes: the message
+    kind and the result; never the recipient, the subject or the body."""
+    with telemetry.span(f"send {row.kind}", kind=trace.SpanKind.CLIENT,
+                        parent=telemetry.context_from(row.traceparent),
+                        attributes={"north.email.kind": row.kind,
+                                    "server.address": settings.smtp_host or "",
+                                    "server.port": settings.smtp_port}) as span:
+        try:
+            deliver(smtp, build(row, settings))
+        except Permanent as e:
+            result = _settle(row, str(e), permanent=True)
+            telemetry.fail(span, e)
+        except Exception as e:
+            result = _settle(row, f"{type(e).__name__}: {e}")
+            telemetry.fail(span, e)
+        else:
+            result = _settle(row, None)
+        span.set_attribute("north.email.result", result)
+    metrics.email(row.kind, result)
+    return result
 
 
 def send_due(db: Session, settings: Settings | None = None, *, connector=connect) -> int:
     """One pass; returns the number of messages sent."""
     settings = settings or get_settings()
     t = now()
-    db.execute(update(EmailOutbox)
-               .where(EmailOutbox.status == "queued", EmailOutbox.created_at < t - MAX_AGE)
-               .values(status="expired", last_error="not sent within 24 hours"))
+    expired = db.execute(update(EmailOutbox)
+                         .where(EmailOutbox.status == "queued",
+                                EmailOutbox.created_at < t - MAX_AGE)
+                         .values(status="expired", last_error="not sent within 24 hours")
+                         .returning(EmailOutbox.kind)).scalars().all()
     db.commit()
+    for kind in expired:
+        metrics.email(kind, "expired")
     rows = db.scalars(select(EmailOutbox)
                       .where(EmailOutbox.status == "queued", EmailOutbox.next_attempt_at <= t)
                       .order_by(EmailOutbox.id).limit(BATCH)
@@ -127,27 +159,23 @@ def send_due(db: Session, settings: Settings | None = None, *, connector=connect
         return 0
     sent = 0
     try:
-        smtp = connector(settings)
+        with telemetry.span("smtp connect", kind=trace.SpanKind.CLIENT,
+                            attributes={"server.address": settings.smtp_host or "",
+                                        "server.port": settings.smtp_port}):
+            smtp = connector(settings)
     except Exception as e:  # server down, wrong password, TLS: every row retries later
         error = f"connect: {type(e).__name__}: {e}"
         log.warning("smtp %s", error)
         auth_failed = isinstance(e, smtplib.SMTPAuthenticationError)
         for row in rows:
-            _settle(row, error)
+            metrics.email(row.kind, _settle(row, error))
             if auth_failed:  # do not hammer the account into a lockout
                 row.next_attempt_at = max(row.next_attempt_at, t + dt.timedelta(minutes=30))
         db.commit()
         return 0
     try:
         for row in rows:
-            try:
-                deliver(smtp, build(row, settings))
-            except Permanent as e:
-                _settle(row, str(e), permanent=True)
-            except Exception as e:
-                _settle(row, f"{type(e).__name__}: {e}")
-            else:
-                _settle(row, None)
+            if _send_one(smtp, row, settings) == "sent":
                 sent += 1
     finally:
         with contextlib.suppress(Exception):
