@@ -29,6 +29,7 @@ from north.repository.models import (
     UserToken,
 )
 from north.settings import Settings, get_settings
+from north.telemetry import domain as metrics
 
 ROLES = ("admin", "curator", "viewer")
 RANK = {"viewer": 0, "curator": 1, "admin": 2}
@@ -169,6 +170,14 @@ def check_throttle(db: Session, username: str, ip: str | None) -> None:
         raise Throttled(retry_after=int(WINDOW.total_seconds()))
 
 
+def _throttle(db: Session, username: str, ip: str | None, stage_: str) -> None:
+    try:
+        check_throttle(db, username, ip)
+    except Throttled:
+        metrics.login(stage_, "throttled")
+        raise
+
+
 def _attempt(db: Session, username: str, ip: str | None, stage_: str, ok: bool) -> None:
     db.add(LoginAttempt(username=username[:64], ip=ip, stage=stage_, ok=ok))
 
@@ -200,7 +209,7 @@ def login_password(db: Session, username: str, password: str, *, ip: str | None,
                    user_agent: str | None, settings: Settings | None = None) -> IssuedSession:
     settings = settings or get_settings()
     name = normalize_username(username)[:64]
-    check_throttle(db, name, ip)
+    _throttle(db, name, ip, "password")
     user = db.scalar(select(User).where(User.username == name))
     ok, rehash = verify_password(user.password_hash if user else None, password)
     if not ok or user is None or user.disabled:
@@ -209,8 +218,10 @@ def login_password(db: Session, username: str, password: str, *, ip: str | None,
         if user is not None and not user.disabled:
             _notify_lockout(db, user, ip)
         db.commit()
+        metrics.login("password", "failed")
         raise AuthError("invalid credentials")
     _attempt(db, name, ip, "password", True)
+    metrics.login("password", "ok")
     if rehash:
         user.password_hash = hash_password(password)
     issued = _issue(db, user, mfa_ok=not user.totp_secret, ip=ip, user_agent=user_agent,
@@ -227,15 +238,17 @@ def login_totp(db: Session, sess: AdminSession, user: User, code: str, *, ip: st
     settings = settings or get_settings()
     if sess.mfa_ok or not user.totp_secret:
         raise AuthError("no code expected")
-    check_throttle(db, user.username, ip)
+    _throttle(db, user.username, ip, "totp")
     step = totp.verify(user.totp_secret, code, last_step=user.totp_last_step)
     if step is None:
         _attempt(db, user.username, ip, "totp", False)
         audit.record(db, "login_failed", actor=user, ip=ip, stage="totp")
         _notify_lockout(db, user, ip)
         db.commit()
+        metrics.login("totp", "failed")
         raise AuthError("invalid code")
     _attempt(db, user.username, ip, "totp", True)
+    metrics.login("totp", "ok")
     user.totp_last_step = step
     revoke(db, sess)
     issued = _issue(db, user, mfa_ok=True, ip=ip, user_agent=user_agent, settings=settings)

@@ -387,6 +387,8 @@ class EmailOutbox(Base):
     next_attempt_at: Mapped[dt.datetime] = _now()
     sent_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     last_error: Mapped[str | None] = mapped_column(Text)
+    # W3C traceparent of the request that queued it (record 0010): sending continues that trace.
+    traceparent: Mapped[str | None] = mapped_column(Text)
 
 
 class AdminSession(Base):
@@ -456,6 +458,8 @@ class Job(Base):
     result: Mapped[dict[str, Any]] = mapped_column(server_default=text("'{}'::jsonb"))
     error: Mapped[str | None] = mapped_column(Text)
     log_lines: Mapped[int] = mapped_column(Integer, server_default="0")
+    # W3C traceparent of whoever queued it (record 0010): the run continues that trace.
+    traceparent: Mapped[str | None] = mapped_column(Text)
 
 
 class JobLog(Base):

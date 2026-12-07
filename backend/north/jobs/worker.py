@@ -17,9 +17,11 @@ import threading
 import time
 import traceback
 
+from opentelemetry import trace
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
+from north import telemetry
 from north.auth.service import purge_old_attempts
 from north.jobs import queue, registry
 from north.jobs.context import JobCancelled, JobContext, JobLogHandler, result_status
@@ -27,6 +29,7 @@ from north.mail import outbox
 from north.mail.sender import MailSender
 from north.repository.models import Job
 from north.settings import get_settings
+from north.telemetry import domain as metrics
 
 log = logging.getLogger("north.worker")
 
@@ -77,20 +80,41 @@ class Worker:
         with self.sessions() as db:
             queue.run_due_schedules(db)
             if time.monotonic() - self._last_housekeeping > HOUSEKEEPING_EVERY:
-                queue.reap_stale(db)
-                purge_old_attempts(db)
+                with telemetry.span("housekeeping"):
+                    queue.reap_stale(db)
+                    purge_old_attempts(db)
                 self._last_housekeeping = time.monotonic()
             job = queue.claim(db, self.name)
             if job is None:
                 return False
             job_id, kind, params = job.id, job.kind, dict(job.params)
-            requested_by = job.requested_by
-        self.run_job(job_id, kind, params, requested_by)
+            requested_by, traceparent = job.requested_by, job.traceparent
+            waited = ((job.started_at - job.created_at).total_seconds()
+                      if job.started_at and job.created_at else 0.0)
+        metrics.job_started(kind, waited)
+        self.run_job(job_id, kind, params, requested_by, traceparent=traceparent)
         return True
 
     # ------------------------------------------------------------------ one job
 
-    def run_job(self, job_id: int, kind: str, params: dict, requested_by: int | None) -> str:
+    def run_job(self, job_id: int, kind: str, params: dict, requested_by: int | None, *,
+                traceparent: str | None = None) -> str:
+        """One job inside a consumer span that continues the trace that queued it."""
+        attrs = {"messaging.system": "postgresql", "messaging.operation.type": "process",
+                 "messaging.destination.name": "jobs", "messaging.message.id": str(job_id),
+                 "north.job.kind": kind}
+        with telemetry.span(f"process {kind}", kind=trace.SpanKind.CONSUMER, attributes=attrs,
+                            parent=telemetry.context_from(traceparent)) as span:
+            started = time.monotonic()
+            status = self._run_job(job_id, kind, params, requested_by)
+            span.set_attribute("north.job.status", status)
+            if status == "failed":
+                span.set_attribute("error.type", "job_failed")
+                span.set_status(trace.StatusCode.ERROR, "job_failed")
+        metrics.job_finished(kind, status, time.monotonic() - started)
+        return status
+
+    def _run_job(self, job_id: int, kind: str, params: dict, requested_by: int | None) -> str:
         settings = get_settings()
         ctx = JobContext(job_id=job_id, sessions=self.sessions, raw_dir=settings.raw_dir,
                          incoming_dir=settings.incoming_dir, requested_by=requested_by)
@@ -160,12 +184,15 @@ class Worker:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO,
-                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # JSON log lines always; traces and metrics when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+    telemetry.setup("worker")
     w = Worker()
     signal.signal(signal.SIGTERM, w.request_stop)
     signal.signal(signal.SIGINT, w.request_stop)
-    w.run_forever()
+    try:
+        w.run_forever()
+    finally:
+        telemetry.shutdown()
 
 
 if __name__ == "__main__":

@@ -140,3 +140,33 @@ def load_fixtures(session: Session, ipeds_dir: Path) -> dict[str, object]:
 @pytest.fixture
 def loaded(session: Session, ipeds_dir: Path) -> dict[str, object]:
     return load_fixtures(session, ipeds_dir)
+
+
+# ------------------------------------------------------------------- telemetry (record 0010)
+
+
+@pytest.fixture(scope="session")
+def telemetry_capture():
+    """The OpenTelemetry SDK with in-memory exporters, for the whole test session."""
+    import logging
+
+    from tests.telemetry_capture import install
+
+    # The test client (httpx) logs every URL it calls, query string included; that is the
+    # test's own client, not North, so it stays out of the log check.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    return install()
+
+
+@pytest.fixture(autouse=True)
+def no_personal_data_in_telemetry(telemetry_capture) -> Iterator[None]:
+    """Every test: no span, metric point or log line may carry personal data or a secret
+    (LGPD, record 0010). Fixtures hold made-up contacts, so a leak of theirs fails here."""
+    from tests.telemetry_capture import find_leaks
+
+    telemetry_capture.clear()
+    yield
+    leaks = find_leaks(telemetry_capture.finished(), telemetry_capture.points(),
+                       telemetry_capture.logs.lines)
+    telemetry_capture.clear()
+    assert leaks == [], "telemetry leak:\n" + "\n".join(leaks[:20])

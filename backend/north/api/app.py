@@ -6,8 +6,8 @@ import base64
 import hashlib
 import logging
 import re
-from collections.abc import Awaitable, Callable, Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterable, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from north import __version__
+from north import __version__, telemetry
 from north.api.admin import router as admin_router
 from north.api.programs import router as programs_router
 from north.api.seo import (
@@ -32,8 +32,19 @@ from north.api.seo import (
 )
 from north.repository.db import DatabaseNotConfigured, get_sessionmaker, session_scope
 from north.settings import get_settings
+from north.telemetry.http_server import TelemetryMiddleware
 
 logger = logging.getLogger(__name__)
+
+# Logging as JSON lines always; traces and metrics only when OTEL_EXPORTER_OTLP_ENDPOINT is set.
+telemetry.setup("web")
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    yield
+    telemetry.shutdown()  # the last batch of spans and metrics leaves before the pod stops
+
 
 app = FastAPI(
     title="North API",
@@ -42,6 +53,8 @@ app = FastAPI(
     docs_url=None,  # served below, with its own Content-Security-Policy
     redoc_url=None,
     openapi_url="/api/openapi.json",
+    lifespan=_lifespan,
+    telemetry=telemetry.FASTAPI_TELEMETRY_OFF,  # own middleware instead (record 0010/O3)
 )
 
 # ----------------------------------------------------------------------- security headers
@@ -135,6 +148,10 @@ async def _security_headers(request: Request,
     # A route may set its own policy (Swagger, or public SPA when Google tracking is enabled).
     response.headers.setdefault("Content-Security-Policy", request.app.state.csp)
     return response
+
+
+# Added last, so it is the outermost middleware: its span covers the whole request.
+app.add_middleware(TelemetryMiddleware)
 
 
 SWAGGER_CDN = "https://cdn.jsdelivr.net"
