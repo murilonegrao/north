@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import { trackLanguageSwitch } from '../analytics'
 import { rememberLocale } from '../i18n'
 import { byCode, byPrefix, LOCALES } from '../locales'
 
@@ -14,6 +15,9 @@ const current = computed(() => byCode(locale.value)?.prefix ?? 'en')
 function change(event: Event) {
   const target = byPrefix((event.target as HTMLSelectElement).value)
   if (!target) return
+  if (target.code !== locale.value) {
+    trackLanguageSwitch({ from_locale: locale.value, to_locale: target.code })
+  }
   rememberLocale(target)
   const rest = route.path.replace(/^\/[^/]+/, '') || '/'
   // Same page in the other language: filters (query) and anchor (hash) stay.

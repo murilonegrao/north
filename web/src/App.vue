@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { isTrackingEnabled, openConsentPreferences } from './analytics'
+import ConsentBanner from './components/ConsentBanner.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
 import SigilMark from './components/SigilMark.vue'
 import { byCode } from './locales'
@@ -23,6 +25,7 @@ const cookiesPath = computed(() => `/${prefix.value}/cookies`)
 const themeLabel = computed(() => (theme.value === 'dark' ? t('theme.toLight') : t('theme.toDark')))
 // The admin area has its own layout (AdminShell): no public header, notice or footer.
 const isAdmin = computed(() => route.meta.admin === true)
+const trackingEnabled = computed(() => isTrackingEnabled())
 </script>
 
 <template>
@@ -66,9 +69,19 @@ const isAdmin = computed(() => route.meta.admin === true)
         <RouterLink :to="privacyPath" class="footer-link">{{ t('footer.privacy') }}</RouterLink>
         <RouterLink :to="termsPath" class="footer-link">{{ t('footer.terms') }}</RouterLink>
         <RouterLink :to="cookiesPath" class="footer-link">{{ t('footer.cookies') }}</RouterLink>
+        <button
+          v-if="trackingEnabled"
+          type="button"
+          class="footer-link footer-button"
+          data-test="consent-manage"
+          @click="openConsentPreferences"
+        >
+          {{ t('footer.consent') }}
+        </button>
       </nav>
     </div>
   </footer>
+  <ConsentBanner />
   </template>
 </template>
 
@@ -187,5 +200,14 @@ main {
 .footer-link:hover,
 .footer-link.router-link-active {
   color: var(--text);
+}
+.footer-button {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 </style>

@@ -1,0 +1,158 @@
+{
+  "en": {
+    "home": {
+      "title": "North: from English to a degree abroad, with official sources",
+      "description": "Your English level, the courses and degree programs you can apply to, and what your family needs: every value with its official source, date and verification status."
+    },
+    "programs": {
+      "title": "Programs · North",
+      "description": "US master's programs in computing and data for international students, with the source and status of every value."
+    },
+    "english-courses": {
+      "title": "English courses in Ireland · North",
+      "description": "Every English course on Ireland's official Stamp 2 lists (ILEP and TrustEd Ireland), by city, exam, level and hours a week, with the source of every value."
+    },
+    "placement": {
+      "title": "English placement test",
+      "description": "Estimate your English level (CEFR) in a few minutes and see the matching ranges of seven English tests, from their official tables."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How North handles personal data: what stays in your browser, what reaches the server, who sees it and your rights under the LGPD."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Terms of use of North: what it is and is not, the data shown, the placement test, licenses and responsibility."
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "description": "What North keeps in your browser: essential items, consent preferences, and optional Google measurement when enabled."
+    },
+    "program": {
+      "title": "{title}, {institution} · North",
+      "description": "{title} at {institution} ({city}): official data with the source and verification status of every value.",
+      "description_no_city": "{title} at {institution}: official data with the source and verification status of every value."
+    },
+    "english-course": {
+      "title": "{title} · {provider} · North",
+      "description": "Every English course on Ireland's official Stamp 2 lists (ILEP and TrustEd Ireland), by city, exam, level and hours a week, with the source of every value."
+    }
+  },
+  "es": {
+    "home": {
+      "title": "North: del inglés a un título en el extranjero, con fuentes oficiales",
+      "description": "Tu nivel de inglés, los cursos y programas a los que puedes postular y lo que necesita tu familia: cada valor con su fuente oficial, fecha y estado de verificación."
+    },
+    "programs": {
+      "title": "Programas · North",
+      "description": "Maestrías en EE. UU. en computación y datos para estudiantes internacionales, con la fuente y el estado de cada dato."
+    },
+    "english-courses": {
+      "title": "Cursos de inglés en Irlanda · North",
+      "description": "Todos los cursos de inglés de las listas oficiales del Stamp 2 de Irlanda (ILEP y TrustEd Ireland), por ciudad, examen, nivel y horas semanales, con la fuente de cada dato."
+    },
+    "placement": {
+      "title": "Prueba de nivel de inglés",
+      "description": "Estima tu nivel de inglés (MCER) en pocos minutos y consulta los rangos equivalentes de siete exámenes de inglés, según sus tablas oficiales."
+    },
+    "privacy": {
+      "title": "Política de privacidad",
+      "description": "Cómo North trata los datos personales: qué queda en tu navegador, qué llega al servidor, quién lo ve y tus derechos según la LGPD."
+    },
+    "terms": {
+      "title": "Términos de uso",
+      "description": "Términos de uso de North: qué es y qué no es, los datos mostrados, la prueba de nivel, licencias y responsabilidad."
+    },
+    "cookies": {
+      "title": "Política de cookies",
+      "description": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google cuando está activada."
+    },
+    "program": {
+      "title": "{title}, {institution} · North",
+      "description": "{title} en {institution} ({city}): datos oficiales con la fuente y el estado de verificación de cada valor.",
+      "description_no_city": "{title} en {institution}: datos oficiales con la fuente y el estado de verificación de cada valor."
+    },
+    "english-course": {
+      "title": "{title} · {provider} · North",
+      "description": "Todos los cursos de inglés de las listas oficiales del Stamp 2 de Irlanda (ILEP y TrustEd Ireland), por ciudad, examen, nivel y horas semanales, con la fuente de cada dato."
+    }
+  },
+  "pt-BR": {
+    "home": {
+      "title": "North: do inglês ao diploma no exterior, com fontes oficiais",
+      "description": "Seu nível de inglês, os cursos e programas a que você pode se candidatar e o que sua família precisa: cada valor com fonte oficial, data e status de verificação."
+    },
+    "programs": {
+      "title": "Programas · North",
+      "description": "Mestrados nos EUA em computação e dados para estudantes internacionais, com a fonte e o status de cada dado."
+    },
+    "english-courses": {
+      "title": "Cursos de inglês na Irlanda · North",
+      "description": "Todos os cursos de inglês das listas oficiais do Stamp 2 da Irlanda (ILEP e TrustEd Ireland), por cidade, exame, nível e horas por semana, com a fonte de cada dado."
+    },
+    "placement": {
+      "title": "Teste de nivelamento de inglês",
+      "description": "Estime seu nível de inglês (CEFR) em poucos minutos e veja as faixas correspondentes de sete testes de inglês, pelas tabelas oficiais."
+    },
+    "privacy": {
+      "title": "Política de privacidade",
+      "description": "Como o North trata dados pessoais: o que fica no seu navegador, o que chega ao servidor, quem vê e seus direitos pela LGPD."
+    },
+    "terms": {
+      "title": "Termos de uso",
+      "description": "Termos de uso do North: o que ele é e o que não é, os dados exibidos, o teste de nivelamento, licenças e responsabilidade."
+    },
+    "cookies": {
+      "title": "Política de cookies",
+      "description": "O que o North guarda no seu navegador: itens essenciais, preferências de consentimento e medição opcional do Google quando habilitada."
+    },
+    "program": {
+      "title": "{title}, {institution} · North",
+      "description": "{title} em {institution} ({city}): dados oficiais com a fonte e o status de verificação de cada valor.",
+      "description_no_city": "{title} em {institution}: dados oficiais com a fonte e o status de verificação de cada valor."
+    },
+    "english-course": {
+      "title": "{title} · {provider} · North",
+      "description": "Todos os cursos de inglês das listas oficiais do Stamp 2 da Irlanda (ILEP e TrustEd Ireland), por cidade, exame, nível e horas por semana, com a fonte de cada dado."
+    }
+  },
+  "zh-Hans": {
+    "home": {
+      "title": "North：从英语到海外学位，数据均有官方来源",
+      "description": "你的英语水平、可申请的课程和学位项目，以及家人需要了解的信息：每个数值都附有官方来源、日期和核实状态。"
+    },
+    "programs": {
+      "title": "项目 · North",
+      "description": "面向国际学生的美国计算机与数据类硕士项目，每项数据都标明来源和状态。"
+    },
+    "english-courses": {
+      "title": "爱尔兰英语课程 · North",
+      "description": "爱尔兰 Stamp 2 官方清单（ILEP 和 TrustEd Ireland）上的所有英语课程，可按城市、考试、级别和每周课时筛选，每项数据都注明来源。"
+    },
+    "placement": {
+      "title": "英语分级测试",
+      "description": "几分钟内估算你的英语水平（CEFR），并按官方对照表查看七种英语考试的对应分数段。"
+    },
+    "privacy": {
+      "title": "隐私政策",
+      "description": "North 如何处理个人数据：哪些留在你的浏览器中，哪些到达服务器，谁能看到，以及你在 LGPD 下的权利。"
+    },
+    "terms": {
+      "title": "使用条款",
+      "description": "North 的使用条款：它是什么、不是什么，所显示的数据，英语分级测试，许可和责任。"
+    },
+    "cookies": {
+      "title": "Cookie 政策",
+      "description": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 测量。"
+    },
+    "program": {
+      "title": "{title}，{institution} · North",
+      "description": "{institution}（{city}）的 {title}：官方数据，每个数值都标明来源和核实状态。",
+      "description_no_city": "{institution}的 {title}：官方数据，每个数值都标明来源和核实状态。"
+    },
+    "english-course": {
+      "title": "{title} · {provider} · North",
+      "description": "爱尔兰 Stamp 2 官方清单（ILEP 和 TrustEd Ireland）上的所有英语课程，可按城市、考试、级别和每周课时筛选，每项数据都注明来源。"
+    }
+  }
+}

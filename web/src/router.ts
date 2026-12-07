@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { trackPageView } from './analytics'
 import { i18n, preferredLocale, setLocale } from './i18n'
 import { byPrefix, LOCALES } from './locales'
+import { clearPublicSeoForAdmin, syncPublicSeo } from './seo'
 import HomeView from './views/HomeView.vue'
 import ProgramDetailView from './views/ProgramDetailView.vue'
 import ProgramListView from './views/ProgramListView.vue'
@@ -108,50 +110,36 @@ router.beforeEach(async (to) => {
   return true
 })
 
-router.afterEach((to) => {
+const LISTING_ROUTES = new Set(['programs', 'english-courses'])
+const WEBAPP_ROUTES = new Set(['home', 'programs', 'english-courses', 'placement'])
+
+router.afterEach((to, from) => {
   const t = i18n.global.t
   // The detail view replaces these with the program's own title once it has loaded.
   const titleKey = typeof to.meta.titleKey === 'string' ? to.meta.titleKey : 'meta.title'
   const descriptionKey = typeof to.meta.descriptionKey === 'string' ? to.meta.descriptionKey : 'meta.description'
-  setRobots(Boolean(to.meta.admin))
   if (to.meta.admin) {
-    document.title = `${t(titleKey)} · North admin`
-    document.head.querySelectorAll('link[data-hreflang]').forEach((el) => el.remove())
+    clearPublicSeoForAdmin(`${t(titleKey)} · North admin`)
     return
   }
-  document.title = t(titleKey)
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t(descriptionKey))
-  updateAlternateLinks(to.path)
+  const routeName = typeof to.name === 'string' ? to.name : ''
+  const title = t(titleKey)
+  const description = t(descriptionKey)
+  const hasQuery = Object.keys(to.query).length > 0
+  syncPublicSeo({
+    path: to.path,
+    localeCode: i18n.global.locale.value,
+    title,
+    description,
+    noindexFollow: LISTING_ROUTES.has(routeName) && hasQuery,
+    includeWebApp: WEBAPP_ROUTES.has(routeName),
+  })
+  // Initial load page_view is handled by GTM/gtag bootstrap; track subsequent SPA transitions.
+  if (from.matched.length > 0 && to.path !== from.path) {
+    trackPageView({
+      page_path: to.path,
+      page_title: title,
+      page_language: i18n.global.locale.value,
+    })
+  }
 })
-
-/** noindex on admin pages (the server also sends X-Robots-Tag). */
-function setRobots(noindex: boolean): void {
-  let tag = document.head.querySelector<HTMLMetaElement>('meta[name="robots"][data-admin]')
-  if (!noindex) {
-    tag?.remove()
-    return
-  }
-  if (!tag) {
-    tag = document.createElement('meta')
-    tag.name = 'robots'
-    tag.dataset.admin = ''
-    document.head.appendChild(tag)
-  }
-  tag.content = 'noindex, nofollow'
-}
-
-/** hreflang alternates for every wave-1 language (NFR-14, NFR-15). */
-function updateAlternateLinks(path: string): void {
-  document.head.querySelectorAll('link[data-hreflang]').forEach((el) => el.remove())
-  const rest = path.replace(/^\/[^/]+/, '')
-  const add = (hreflang: string, prefix: string) => {
-    const link = document.createElement('link')
-    link.rel = 'alternate'
-    link.hreflang = hreflang
-    link.href = `${window.location.origin}/${prefix}${rest}`
-    link.dataset.hreflang = ''
-    document.head.appendChild(link)
-  }
-  for (const l of LOCALES) add(l.code, l.prefix)
-  add('x-default', 'en')
-}

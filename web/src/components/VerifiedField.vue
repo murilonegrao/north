@@ -2,6 +2,7 @@
 // One row of the detail page (FR-17): label, value, status badge, source link and date.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { trackOutboundClick } from '../analytics'
 import type { VerificationStatus } from '../api/types'
 import { formatDate, safeHttpUrl } from '../format'
 import StatusBadge from './StatusBadge.vue'
@@ -17,6 +18,9 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 // Only http(s) URLs become links; anything else is shown as text (never a javascript: href).
 const href = computed(() => safeHttpUrl(props.sourceUrl))
+function onSourceClick() {
+  if (href.value) trackOutboundClick({ link_type: 'official_source', url: href.value })
+}
 </script>
 
 <template>
@@ -28,7 +32,7 @@ const href = computed(() => safeHttpUrl(props.sourceUrl))
         <StatusBadge v-if="status" :status="status" />
       </div>
       <div class="meta">
-        <a v-if="href" :href="href" target="_blank" rel="noopener noreferrer">
+        <a v-if="href" :href="href" target="_blank" rel="noopener noreferrer" @click="onSourceClick">
           {{ t('detail.meta.source') }}<span class="visually-hidden"> ({{ t('detail.meta.newTab') }})</span>
           <span aria-hidden="true">↗</span>
         </a>

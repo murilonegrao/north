@@ -49,6 +49,7 @@ describe('legal pages', () => {
     expect(body.attributes('lang')).toBe('pt-BR')
     expect(body.text()).toContain(`CNPJ ${OPERATOR.cnpj}`)
     expect(body.text()).toContain('não usa cookies')
+    expect(body.text()).toContain('Consent Mode v2')
     // Every entry of the table of contents points to a heading on the page.
     for (const a of wrapper.get('.contents').findAll('a')) {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
@@ -74,11 +75,11 @@ describe('legal pages', () => {
     expect(wrapper.get('h1').text()).toBe('Cookie policy')
     const body = wrapper.get('.legal-body')
     expect(body.text()).toContain(`CNPJ ${OPERATOR.cnpj}`)
-    // Keep in step with theme.ts, i18n.ts, placement/result.ts, admin/guard.ts and api/admin/deps.py.
-    for (const key of ['north.locale', 'north.theme', 'north.placement.results', 'north.admin.locale', '__Host-north_admin']) {
+    // Keep in step with theme.ts, i18n.ts, placement/result.ts, analytics.ts, admin/guard.ts and api/admin/deps.py.
+    for (const key of ['north.locale', 'north.theme', 'north.placement.results', 'north.consent', 'north.admin.locale', '__Host-north_admin']) {
       expect(body.text()).toContain(key)
     }
-    expect(body.text()).toContain('não mostramos banner')
+    expect(body.text()).toContain('Consent Mode v2')
     for (const a of wrapper.get('.contents').findAll('a')) {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
     }
