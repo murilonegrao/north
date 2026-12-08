@@ -49,7 +49,7 @@ async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="North API",
     version=__version__,
-    summary="A map of US master's programs for international students.",
+    summary="Real paths to study, work and move abroad, verified against official sources.",
     docs_url=None,  # served below, with its own Content-Security-Policy
     redoc_url=None,
     openapi_url="/api/openapi.json",

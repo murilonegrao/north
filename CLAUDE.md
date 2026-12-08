@@ -1,6 +1,6 @@
 # North — notes for coding agents
 
-North maps US master's programs for international students who bring their families. Every value shown to a user carries its source, date and verification status. Read `README.md` first; the planning documents are in `docs/`.
+North shows real paths to study, work and move abroad safely, checked against official sources, for international students who bring their families. It starts with US master's programs and English courses in Ireland. Every value shown to a user carries its source, date and verification status. Read `README.md` first; the planning documents are in `docs/`.
 
 ## Ground rules
 
