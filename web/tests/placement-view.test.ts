@@ -33,7 +33,12 @@ describe('PlacementView (FR-28, FR-29, BR-19)', () => {
     expect(text).toContain('Grammar and vocabulary only')
     expect(text).toContain('IELTS Academic')
     expect(text).toContain('7–8')
-    expect(wrapper.findAll('a[href^="https://"]').length).toBeGreaterThan(5)
+    const sources = wrapper.findAll('a[href^="https://"]')
+    expect(sources.length).toBeGreaterThan(5)
+    for (const link of sources) {
+      expect(link.attributes('target')).toBe('_blank')
+      expect(link.attributes('rel')).toBe('noopener noreferrer')
+    }
   })
 
   it('stores the result in the browser only, and shows the change on a retake', async () => {
