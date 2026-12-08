@@ -79,7 +79,7 @@ Settings are environment variables with the `NORTH_` prefix; see [`.env.example`
 | `web/` | Vue 3 + Vite + TypeScript + vue-i18n; locales `en` (source), `es`, `pt-BR`, `zh-Hans` |
 | `schema/` | program JSON Schema and its validator |
 | `data/reference/` | versioned reference data (DHS STEM list, CIP → ISCED-F) |
-| `docs/` | [requirements](docs/requirements.md), [UML model](docs/uml-model.md), [execution plan](docs/execution-plan.md), [decision records](docs/decisions/), [sources](docs/sources/), [methodology](docs/methodology/) |
+| `docs/` | [requirements](docs/requirements.md), [UML model](docs/uml-model.md), [execution plan](docs/execution-plan.md), [decision records](docs/decisions/), [sources](docs/sources/), [methodology](docs/methodology/), [content plan](docs/pauta-conteudo.md) |
 
 ## Translations
 
