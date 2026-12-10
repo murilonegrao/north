@@ -1,7 +1,7 @@
 [project]
 name = "north"
 version = "0.0.1"
-description = "A map of US master's programs for international students."
+description = "Real paths to study, work and move abroad, verified against official sources."
 license = "AGPL-3.0-only"
 requires-python = ">=3.12,<3.13"
 dependencies = [
