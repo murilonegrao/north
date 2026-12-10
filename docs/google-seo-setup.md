@@ -82,7 +82,9 @@ North preserves a strict CSP without `'unsafe-inline'` in `script-src` or `style
 ## Meta Pixel
 
 Loaded by the web app (`web/src/metaPixel.ts`), never by GTM. FastAPI puts the pixel id in public pages
-(`north-meta-config`) and allows `connect.facebook.net` and `www.facebook.com` in their CSP; `/admin` and `/api` get
+(`north-meta-config`) and their CSP allows `www.facebook.com` and, as scripts
+only, `connect.facebook.net/en_US/fbevents.js` and `connect.facebook.net/signals/config/` (the rest of that host, such as
+`/signals/pdl/query`, which reads personal data, stays blocked); `/admin` and `/api` get
 neither.
 
 - **Setting:** `NORTH_META_PIXEL_ID` (alias `META_PIXEL_ID`). Unset, it is `1258581715493166` when `NORTH_PUBLIC_URL`

@@ -69,10 +69,15 @@ def test_public_page_gets_the_id_and_a_minimal_csp(production: None, client: Tes
     assert "facebook" not in r.text
 
     csp = r.headers["content-security-policy"]
-    assert _sources(csp, "script-src") == ["'self'", "https://connect.facebook.net"]
+    assert _sources(csp, "script-src") == [
+        "'self'",
+        "https://connect.facebook.net/en_US/fbevents.js",
+        "https://connect.facebook.net/signals/config/",
+    ]
     assert _sources(csp, "img-src") == ["'self'", "data:", "https://www.facebook.com"]
-    assert _sources(csp, "connect-src") == ["'self'", "https://connect.facebook.net",
-                                            "https://www.facebook.com"]
+    assert _sources(csp, "connect-src") == ["'self'", "https://www.facebook.com"]
+    # The whole host would let fbevents.js call /signals/pdl/query, which reads personal data.
+    assert "https://connect.facebook.net" not in csp.replace(";", " ").split()
     assert _sources(csp, "frame-src") == []
     assert "unsafe-inline" not in csp
     assert "google" not in csp
@@ -85,7 +90,7 @@ def test_google_hosts_stay_when_both_are_on(
     csp = client.get("/en/").headers["content-security-policy"]
     script = _sources(csp, "script-src")
     assert "https://www.googletagmanager.com" in script
-    assert "https://connect.facebook.net" in script
+    assert "https://connect.facebook.net/en_US/fbevents.js" in script
     assert "https://www.googletagmanager.com" in _sources(csp, "frame-src")
 
 

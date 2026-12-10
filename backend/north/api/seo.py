@@ -100,9 +100,13 @@ GOOGLE_FRAME_HOSTS = (
     "https://td.doubleclick.net"
 )
 
-# Meta Pixel: fbevents.js and its settings come from one host, the events go to the other.
-META_SCRIPT_HOSTS = "https://connect.facebook.net"
-META_CONNECT_HOSTS = "https://connect.facebook.net https://www.facebook.com"
+# Meta Pixel: only fbevents.js and its settings load from connect.facebook.net. The rest of that
+# host stays blocked, above all /signals/pdl/query, which reads personal data (form email).
+META_SCRIPT_HOSTS = (
+    "https://connect.facebook.net/en_US/fbevents.js "
+    "https://connect.facebook.net/signals/config/"
+)
+META_CONNECT_HOSTS = "https://www.facebook.com"
 META_IMG_HOSTS = "https://www.facebook.com"
 
 # Keep in sync with web/src/locales/*.json (checked by backend/tests/test_seo_google.py).
