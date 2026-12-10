@@ -442,13 +442,13 @@
     },
     "cookies": {
       "pageTitle": "Cookie policy",
-      "pageDescription": "What North keeps in your browser: essential items, consent preferences, and optional Google measurement when enabled."
+      "pageDescription": "What North keeps in your browser: essential items, consent preferences, and optional Google and Meta measurement when enabled."
     }
   },
   "consent": {
     "regionLabel": "Cookie and measurement preferences",
     "title": "Privacy and measurement preferences",
-    "body": "North uses essential browser storage for language, theme, and local placement results. Optional Google measurement and advertising cookies stay off unless you allow them. Read the",
+    "body": "North uses essential browser storage for language, theme, and local placement results. Optional Google and Meta measurement and advertising cookies stay off unless you allow them. Read the",
     "policyLink": "Cookie policy",
     "acceptAll": "Accept all",
     "rejectAll": "Reject all",
@@ -465,7 +465,7 @@
     },
     "ads": {
       "title": "Advertising",
-      "description": "Campaign measurement and conversion signals (Google Ads). Off by default until you allow it."
+      "description": "Campaign measurement and remarketing (Google Ads and Meta Pixel). Off by default until you allow it."
     }
   }
 }

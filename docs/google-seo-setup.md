@@ -15,13 +15,14 @@ All runtime variables follow North's `NORTH_` prefix (unprefixed equivalents suc
 | `NORTH_GA4_MEASUREMENT_ID` | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | GA4 measurement ID for direct `gtag.js` loading when `NORTH_GTM_ID` is unset. |
 | `NORTH_GOOGLE_ADS_ID` | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | Google Ads account ID. Loaded via `gtag.js` when `NORTH_GTM_ID` is unset; exposed to conversion helpers. |
 | `NORTH_GOOGLE_ADS_CONVERSION_LABEL` | `GOOGLE_ADS_CONVERSION_LABEL` | `AbCdEfGhIjKl` | Optional Google Ads conversion label paired with `NORTH_GOOGLE_ADS_ID`. |
+| `NORTH_META_PIXEL_ID` | `META_PIXEL_ID` | `1258581715493166` | Meta Pixel id; see [Meta Pixel](#meta-pixel) for the production default. |
 | `NORTH_GOOGLE_SITE_VERIFICATION` | `GOOGLE_SITE_VERIFICATION` | verification token | Emits `<meta name="google-site-verification" content="..." />` on public pages only. Does **not** load scripts, relax CSP, or show a consent banner. |
 
 For standalone frontend Vite development (`cd web && npm run dev`), equivalent `VITE_*` variables (`VITE_GTM_ID`, `VITE_GA4_MEASUREMENT_ID`, `VITE_GOOGLE_ADS_ID`, `VITE_GOOGLE_ADS_CONVERSION_LABEL`) are supported as a fallback when FastAPI is not serving `index.html`.
 
 ### Behavior when unset
 
-- When `NORTH_GTM_ID`, `NORTH_GA4_MEASUREMENT_ID`, and `NORTH_GOOGLE_ADS_ID` are all empty:
+- When `NORTH_GTM_ID`, `NORTH_GA4_MEASUREMENT_ID`, and `NORTH_GOOGLE_ADS_ID` are all empty (and the Meta Pixel is off):
   - Zero external Google scripts are injected.
   - Zero Google domains are added to `Content-Security-Policy` (the strict `'self'`-only policy remains unchanged).
   - No consent banner or footer cookie-preferences button is rendered.
@@ -77,6 +78,25 @@ North preserves a strict CSP without `'unsafe-inline'` in `script-src` or `style
 - Official Google domains (`googletagmanager.com`, `google-analytics.com`, `*.google-analytics.com`, `*.analytics.google.com`, `googleadservices.com`, `googleads.g.doubleclick.net`, `stats.g.doubleclick.net`, `td.doubleclick.net`, `www.google.com`) are added to `script-src`, `connect-src`, `img-src`, and `frame-src` **only** on public HTML responses when tracking is configured.
 - `/api/*` and `/admin/*` always keep the strict `'self'`-only CSP.
 - **GTM tip:** Because `'unsafe-inline'` is intentionally omitted from `script-src`, use GTM's built-in **Google Tag**, **GA4 Event**, **Conversion Linker**, and **Google Ads Conversion Tracking** templates rather than Custom HTML inline `<script>` tags.
+
+## Meta Pixel
+
+Loaded by the web app (`web/src/metaPixel.ts`), never by GTM. FastAPI puts the pixel id in public pages
+(`north-meta-config`) and their CSP allows `www.facebook.com` and, as scripts
+only, `connect.facebook.net/en_US/fbevents.js` and `connect.facebook.net/signals/config/` (the rest of that host, such as
+`/signals/pdl/query`, which reads personal data, stays blocked); `/admin` and `/api` get
+neither.
+
+- **Setting:** `NORTH_META_PIXEL_ID` (alias `META_PIXEL_ID`). Unset, it is `1258581715493166` when `NORTH_PUBLIC_URL`
+  is `https://north.harpia.info` and off anywhere else. Set to an empty value, it is off.
+- **Consent:** nothing from Meta loads before the visitor allows Advertising. A refusal calls
+  `fbq('consent', 'revoke')` and deletes `_fbp` and `_fbc`.
+- **Events:** `PageView` on public pages and `Contact` (with `content_name: North`) on `mailto:` and `wa.me` links. There
+  is no public sign-up, so there is no `CompleteRegistration`.
+- **Addresses:** Meta receives the page address with every event. Only the routes in `PUBLIC_ROUTES` count, and only
+  with no query besides campaign parameters (`utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`): a catalog with a search
+  text or filter sends nothing. Going from a public page to `/admin` reloads the document, so the pixel is not there.
+- **New route:** it sends nothing until it is added to `PUBLIC_ROUTES`.
 
 ## Public `dataLayer` Events
 

@@ -54,10 +54,18 @@ const sections = [
         categoria (Google Consent Mode v2), sem envio de dados pessoais de identificação.
       </li>
       <li>
+        O site público também usa o <strong>Pixel da Meta</strong> (Facebook e Instagram) para medir os nossos
+        anúncios e mostrá-los de novo a quem visitou o site (remarketing), <strong>só se você aceitar</strong>
+        a categoria Publicidade no aviso de preferências.
+      </li>
+      <li>
         O resultado do teste de nivelamento de inglês, o idioma e o tema escolhidos ficam só no seu navegador
         e não são enviados para nós.
       </li>
-      <li>Não vendemos dados, não os usamos para publicidade e não tomamos decisões automatizadas sobre você.</li>
+      <li>
+        Não vendemos dados, não os usamos para publicidade sem o seu consentimento e não tomamos decisões
+        automatizadas sobre você.
+      </li>
     </ul>
 
     <h2 id="visitantes">3. Quem visita o site</h2>
@@ -82,6 +90,15 @@ const sections = [
         (art. 7º, II; art. 15 da Lei 12.965/2014, Marco Civil da Internet).
       </li>
     </ul>
+    <p>
+      <strong>Pixel da Meta, só com o seu aceite.</strong> Se você aceitar a categoria Publicidade, o seu
+      navegador envia à Meta as páginas públicas que você visita no North, o clique em links de e-mail ou
+      WhatsApp e dados técnicos (endereço IP, identificação do navegador e os cookies <code>_fbp</code> e
+      <code>_fbc</code>). Não enviamos o texto da busca, o resultado do teste de nivelamento nem o seu nome ou
+      e-mail, e o Pixel nunca funciona na área administrativa. Finalidade: medir anúncios e fazer remarketing.
+      Base legal: consentimento (art. 7º, I). Para revogar, abra <strong>Preferências de cookies</strong> no
+      rodapé e escolha <strong>Recusar tudo</strong>: o envio para na hora e esses cookies são apagados.
+    </p>
     <p>
       O North não pede o seu perfil familiar, sua renda ou seus documentos. Os links para as fontes oficiais
       levam a sites de terceiros, que têm as suas próprias políticas.
@@ -153,6 +170,11 @@ const sections = [
         consentimento no aviso de preferências): Google Tag Manager, Google Analytics 4 e Google Ads, para
         estatísticas agregadas de uso e medição de campanhas, sem envio de dados pessoais identificáveis.
       </li>
+      <li>
+        Meta Platforms, Inc. (só com o seu consentimento para Publicidade): recebe os dados do Pixel da Meta
+        descritos na seção 3, para medição de anúncios e remarketing, e os trata conforme a sua própria
+        política de privacidade.
+      </li>
       <li>Autoridades, quando a lei ou uma ordem judicial obrigar.</li>
     </ul>
     <p>
@@ -164,7 +186,8 @@ const sections = [
     <p>
       A Cloudflare tem rede global e pode tratar os dados técnicos de conexão fora do Brasil. Quando a
       medição opcional do Google estiver habilitada e autorizada por você, a Google LLC também pode tratar
-      dados agregados de medição fora do Brasil. Essas transferências se apoiam nas garantias contratuais dos
+      dados agregados de medição fora do Brasil. O mesmo vale para a Meta Platforms, Inc., se você autorizar a
+      Publicidade. Essas transferências se apoiam nas garantias contratuais dos
       fornecedores, conforme o art. 33 da LGPD.
     </p>
 
@@ -220,7 +243,8 @@ const sections = [
       sessão (<code>__Host-north_admin</code>), criado só quando alguém da equipe entra; ele não serve para
       rastrear e some ao sair ou quando a sessão expira. Quando as ferramentas opcionais do Google estiverem
       habilitadas, cookies de análise ou publicidade só são ativados após o seu aceite no aviso de
-      preferências (e a escolha fica em <code>north.consent</code>). A lista completa, com nome, finalidade e
+      preferências (e a escolha fica em <code>north.consent</code>). O mesmo vale para os cookies do Pixel da
+      Meta (<code>_fbp</code> e <code>_fbc</code>). A lista completa, com nome, finalidade e
       duração de cada item, está na
       <RouterLink :to="`/${prefix}/cookies`">Política de cookies</RouterLink>.
     </p>
@@ -232,7 +256,8 @@ const sections = [
     </p>
     <p class="history">
       Histórico: 4 de dezembro de 2026, primeira versão e link para a Política de cookies; 6 de dezembro de
-      2026, inclusão das regras de medição opcional do Google com Consent Mode v2.
+      2026, inclusão das regras de medição opcional do Google com Consent Mode v2; 9 de dezembro de 2026,
+      inclusão do Pixel da Meta, mediante consentimento, e uso para publicidade só com consentimento.
     </p>
   </LegalPage>
 </template>

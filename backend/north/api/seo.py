@@ -1,4 +1,4 @@
-"""Technical SEO (robots.txt, sitemap.xml, meta/OG/JSON-LD) and Google tag injection.
+"""Technical SEO (robots.txt, sitemap.xml, meta/OG/JSON-LD), Google tags and the Meta Pixel id.
 
 All URLs use ``NORTH_PUBLIC_URL`` (never the request ``Host`` header). Tracking scripts and
 verification meta tags are injected strictly from runtime settings and omitted completely on
@@ -100,6 +100,15 @@ GOOGLE_FRAME_HOSTS = (
     "https://td.doubleclick.net"
 )
 
+# Meta Pixel: only fbevents.js and its settings load from connect.facebook.net. The rest of that
+# host stays blocked, above all /signals/pdl/query, which reads personal data (form email).
+META_SCRIPT_HOSTS = (
+    "https://connect.facebook.net/en_US/fbevents.js "
+    "https://connect.facebook.net/signals/config/"
+)
+META_CONNECT_HOSTS = "https://www.facebook.com"
+META_IMG_HOSTS = "https://www.facebook.com"
+
 # Keep in sync with web/src/locales/*.json (checked by backend/tests/test_seo_google.py).
 ROUTE_META: dict[str, dict[str, dict[str, str]]] = json.loads(
     (Path(__file__).with_name("seo_locales.json")).read_text(encoding="utf-8")
@@ -148,7 +157,9 @@ def _json_for_script(data: Any) -> str:
 def parse_public_route(path: str, query_params: Mapping[str, str] | None = None) -> RouteInfo:
     """Classify a request path into its locale, canonical suffix, and indexing rules."""
     normalized = path if path.startswith("/") else f"/{path}"
-    if normalized == "/admin" or normalized.startswith("/admin/"):
+    # The web router ignores case, so /Admin is the admin area too.
+    lowered = normalized.lower()
+    if lowered == "/admin" or lowered.startswith("/admin/"):
         return RouteInfo(is_admin=True, locale=DEFAULT_LOCALE, kind="admin", canonical_suffix="")
 
     parts = [p for p in normalized.split("/") if p]
@@ -491,7 +502,9 @@ def build_google_tags(settings: Settings) -> tuple[str, str]:
         "var raw=localStorage.getItem('north.consent');"
         "if(raw){"
         "var c=JSON.parse(raw);"
-        "if(c&&typeof c.analytics==='boolean'&&typeof c.ads==='boolean'){"
+        "if(c&&typeof c.analytics==='boolean'&&typeof c.ads==='boolean'"
+        # Keep in sync with loadStoredConsent in web/src/analytics.ts.
+        "&&(c.version===2||(c.version===1&&!c.ads))){"
         "gtag('consent','update',{"
         "analytics_storage:c.analytics?'granted':'denied',"
         "ad_storage:c.ads?'granted':'denied',"
@@ -540,6 +553,14 @@ def build_google_tags(settings: Settings) -> tuple[str, str]:
     return head_html, ""
 
 
+def build_meta_config(settings: Settings) -> str:
+    """The pixel id for web/src/metaPixel.ts, which loads the pixel only after consent."""
+    if not settings.meta_pixel_id:
+        return ""
+    payload = _json_for_script({"pixelId": settings.meta_pixel_id})
+    return f'<script id="north-meta-config" type="application/json">{payload}</script>'
+
+
 def render_spa_html(
     template: str,
     path: str,
@@ -547,7 +568,8 @@ def render_spa_html(
     settings: Settings,
     db: Session | None = None,
 ) -> tuple[str, dict[str, str]]:
-    """Inject route-specific SEO metadata, JSON-LD, and optional Google tags into ``index.html``.
+    """Inject route-specific SEO metadata, JSON-LD, optional Google tags and the
+    Meta Pixel id into ``index.html``.
 
     Returns ``(html_text, extra_headers)``. Leaves minimal HTML fixtures without ``</head>``
     untouched.
@@ -559,7 +581,7 @@ def render_spa_html(
     extra_headers: dict[str, str] = {}
 
     if route.is_admin:
-        # Admin area: never indexed, never loads Google tracking or public SEO tags.
+        # Admin area: never indexed, never loads Google tracking, the Meta Pixel or public SEO.
         admin_tag = '    <meta name="robots" content="noindex, nofollow" data-admin />\n  </head>'
         rendered = re.sub(r"</head>", admin_tag, template, count=1, flags=re.I)
         return rendered, extra_headers
@@ -648,6 +670,9 @@ def render_spa_html(
     google_head, google_noscript = build_google_tags(settings)
     if google_head:
         head_tags.append(google_head)
+    meta_config = build_meta_config(settings)
+    if meta_config:
+        head_tags.append(meta_config)
 
     head_block = "\n    ".join(head_tags)
     rendered = re.sub(

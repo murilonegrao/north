@@ -26,7 +26,7 @@
     },
     "cookies": {
       "title": "Cookie policy",
-      "description": "What North keeps in your browser: essential items, consent preferences, and optional Google measurement when enabled."
+      "description": "What North keeps in your browser: essential items, consent preferences, and optional Google and Meta measurement when enabled."
     },
     "program": {
       "title": "{title}, {institution} · North",
@@ -65,7 +65,7 @@
     },
     "cookies": {
       "title": "Política de cookies",
-      "description": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google cuando está activada."
+      "description": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google y Meta cuando está activada."
     },
     "program": {
       "title": "{title}, {institution} · North",
@@ -104,7 +104,7 @@
     },
     "cookies": {
       "title": "Política de cookies",
-      "description": "O que o North guarda no seu navegador: itens essenciais, preferências de consentimento e medição opcional do Google quando habilitada."
+      "description": "O que o North guarda no seu navegador: itens essenciais, preferências de consentimento e medição opcional do Google e da Meta quando habilitada."
     },
     "program": {
       "title": "{title}, {institution} · North",
@@ -143,7 +143,7 @@
     },
     "cookies": {
       "title": "Cookie 政策",
-      "description": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 测量。"
+      "description": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 和 Meta 测量。"
     },
     "program": {
       "title": "{title}，{institution} · North",

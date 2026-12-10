@@ -445,13 +445,13 @@
     },
     "cookies": {
       "pageTitle": "Cookie 政策",
-      "pageDescription": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 测量。"
+      "pageDescription": "North 在你的浏览器中保存的内容：必要项目、同意偏好以及启用时的可选 Google 和 Meta 测量。"
     }
   },
   "consent": {
     "regionLabel": "Cookie 与测量偏好设置",
     "title": "隐私与测量偏好",
-    "body": "North 仅使用必要的浏览器存储来保存语言、主题和本地分级测试结果。可选的 Google 统计与广告 Cookie 默认关闭，除非你主动同意。请阅读",
+    "body": "North 仅使用必要的浏览器存储来保存语言、主题和本地分级测试结果。可选的 Google 和 Meta 统计与广告 Cookie 默认关闭，除非你主动同意。请阅读",
     "policyLink": "Cookie 政策",
     "acceptAll": "全部接受",
     "rejectAll": "全部拒绝",
@@ -468,7 +468,7 @@
     },
     "ads": {
       "title": "广告测量",
-      "description": "广告系列与转化测量（Google Ads）。在你同意之前默认关闭。"
+      "description": "广告系列测量与再营销（Google Ads 和 Meta Pixel）。在你同意之前默认关闭。"
     }
   }
 }

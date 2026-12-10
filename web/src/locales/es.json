@@ -445,13 +445,13 @@
     },
     "cookies": {
       "pageTitle": "Política de cookies",
-      "pageDescription": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google cuando está activada."
+      "pageDescription": "Lo que North guarda en tu navegador: elementos esenciales, preferencias de consentimiento y medición opcional de Google y Meta cuando está activada."
     }
   },
   "consent": {
     "regionLabel": "Preferencias de cookies y medición",
     "title": "Preferencias de privacidad y medición",
-    "body": "North usa almacenamiento esencial del navegador para el idioma, el tema y los resultados locales de la prueba de nivel. Las cookies opcionales de medición y publicidad de Google permanecen desactivadas salvo que las autorices. Consulta la",
+    "body": "North usa almacenamiento esencial del navegador para el idioma, el tema y los resultados locales de la prueba de nivel. Las cookies opcionales de medición y publicidad de Google y Meta permanecen desactivadas salvo que las autorices. Consulta la",
     "policyLink": "Política de cookies",
     "acceptAll": "Aceptar todo",
     "rejectAll": "Rechazar todo",
@@ -468,7 +468,7 @@
     },
     "ads": {
       "title": "Publicidad",
-      "description": "Medición de campañas y conversiones (Google Ads). Desactivada por defecto hasta que la autorices."
+      "description": "Medición de campañas y remarketing (Google Ads y píxel de Meta). Desactivada por defecto hasta que la autorices."
     }
   }
 }

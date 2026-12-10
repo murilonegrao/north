@@ -7,14 +7,19 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _GTM_ID_RE = re.compile(r"^GTM-[A-Z0-9]+$")
 _GA4_ID_RE = re.compile(r"^G-[A-Z0-9]+$")
 _ADS_ID_RE = re.compile(r"^AW-[A-Z0-9]+$")
+_META_PIXEL_ID_RE = re.compile(r"^[0-9]{5,20}$")
 _ADS_LABEL_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
 _VERIFICATION_RE = re.compile(r"^[A-Za-z0-9_.-]{1,256}$")
+
+# Meta Pixel "Harpia - Marketing" (public), on by default only where the public URL is production.
+PRODUCTION_URL = "https://north.harpia.info"
+PRODUCTION_META_PIXEL_ID = "1258581715493166"
 
 
 def _clean_optional(value: str | None, pattern: re.Pattern[str], name: str) -> str | None:
@@ -100,6 +105,25 @@ class Settings(BaseSettings):
                                       "GOOGLE_SITE_VERIFICATION",
                                       "google_site_verification"),
     )
+
+    # Meta Pixel (docs/google-seo-setup.md). Unset: the production pixel when public_url is
+    # production, otherwise off. Set but empty: off everywhere.
+    meta_pixel_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("NORTH_META_PIXEL_ID", "META_PIXEL_ID", "meta_pixel_id"),
+    )
+
+    @field_validator("meta_pixel_id", mode="before")
+    @classmethod
+    def _validate_meta_pixel_id(cls, value: str | None) -> str | None:
+        return _clean_optional(value, _META_PIXEL_ID_RE, "meta_pixel_id")
+
+    @model_validator(mode="after")
+    def _default_meta_pixel(self) -> Settings:
+        if ("meta_pixel_id" not in self.model_fields_set
+                and self.canonical_public_url() == PRODUCTION_URL):
+            self.meta_pixel_id = PRODUCTION_META_PIXEL_ID
+        return self
 
     @field_validator("gtm_id", mode="before")
     @classmethod

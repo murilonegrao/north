@@ -25,6 +25,9 @@ from north.api.seo import (
     GOOGLE_FRAME_HOSTS,
     GOOGLE_IMG_HOSTS,
     GOOGLE_SCRIPT_HOSTS,
+    META_CONNECT_HOSTS,
+    META_IMG_HOSTS,
+    META_SCRIPT_HOSTS,
     parse_public_route,
     render_robots_txt,
     render_sitemap_xml,
@@ -145,7 +148,7 @@ async def _security_headers(request: Request,
             response.headers["Cache-Control"] = "no-store"
     for name, value in SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
-    # A route may set its own policy (Swagger, or public SPA when Google tracking is enabled).
+    # A route may set its own policy (Swagger, or public SPA with Google tracking or Meta Pixel).
     response.headers.setdefault("Content-Security-Policy", request.app.state.csp)
     return response
 
@@ -240,7 +243,8 @@ def mount_web(application: FastAPI, dist: Path) -> None:
 
     The base CSP allows exactly the inline scripts of this build's index.html (the theme script),
     hashed here at startup so the policy never drifts from the file. Public HTML responses also
-    receive route-specific SEO metadata, JSON-LD, and optional Google tags from runtime settings.
+    receive route-specific SEO metadata, JSON-LD, optional Google tags and the Meta Pixel id from
+    runtime settings.
     """
     index = (dist / "index.html").read_text(encoding="utf-8")
     application.state.csp = content_security_policy(inline_script_hashes(index))
@@ -276,13 +280,25 @@ def mount_web(application: FastAPI, dist: Path) -> None:
             )
 
         headers = {"Cache-Control": "no-cache", **extra_headers}
-        if not route.is_admin and settings.google_tracking_enabled() and "</head>" in index.lower():
+        google = settings.google_tracking_enabled()
+        meta = settings.meta_pixel_id is not None
+        if not route.is_admin and (google or meta) and "</head>" in index.lower():
+            script, img, connect, frame = [], [], [], []
+            if google:
+                script.append(GOOGLE_SCRIPT_HOSTS)
+                img.append(GOOGLE_IMG_HOSTS)
+                connect.append(GOOGLE_CONNECT_HOSTS)
+                frame.append(GOOGLE_FRAME_HOSTS)
+            if meta:
+                script.append(META_SCRIPT_HOSTS)
+                img.append(META_IMG_HOSTS)
+                connect.append(META_CONNECT_HOSTS)
             headers["Content-Security-Policy"] = content_security_policy(
                 inline_script_hashes(rendered),
-                script_hosts=GOOGLE_SCRIPT_HOSTS,
-                img_extra=GOOGLE_IMG_HOSTS,
-                connect_extra=GOOGLE_CONNECT_HOSTS,
-                frame_src=GOOGLE_FRAME_HOSTS,
+                script_hosts=" ".join(script),
+                img_extra=" ".join(img),
+                connect_extra=" ".join(connect),
+                frame_src=" ".join(frame),
             )
         # The shell is never cached: files under /assets carry a hash in their name, it does not.
         return HTMLResponse(rendered, headers=headers)
