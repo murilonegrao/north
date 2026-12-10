@@ -1,5 +1,6 @@
 /**
- * Google Tag Manager, GA4, Google Ads, Consent Mode v2, and PII-free dataLayer helpers.
+ * Google Tag Manager, GA4, Google Ads, Consent Mode v2, and PII-free dataLayer helpers; also the
+ * consent choice that gates the Meta Pixel (metaPixel.ts).
  *
  * Configuration is read from the runtime JSON block injected by FastAPI (#north-google-config),
  * falling back to Vite environment variables during standalone frontend development.
@@ -20,7 +21,7 @@ export interface GoogleConfig {
 }
 
 export interface ConsentChoice {
-  version: 1
+  version: number
   analytics: boolean
   ads: boolean
   updatedAt: string
@@ -36,9 +37,14 @@ declare global {
 
 export const CONSENT_STORAGE_KEY = 'north.consent'
 
+// Version 2 added the Meta Pixel to the advertising category. Keep in sync with the bootstrap
+// script in backend/north/api/seo.py.
+const CONSENT_VERSION = 2
+
 const GTM_ID_RE = /^GTM-[A-Z0-9]+$/
 const GA4_ID_RE = /^G-[A-Z0-9]+$/
 const ADS_ID_RE = /^AW-[A-Z0-9]+$/
+const META_PIXEL_ID_RE = /^[0-9]{5,20}$/
 const ADS_LABEL_RE = /^[A-Za-z0-9_-]{1,128}$/
 
 // Keys that must never reach Google Analytics / Tag Manager (PII or free-text user input).
@@ -102,8 +108,25 @@ export function readGoogleConfig(): GoogleConfig {
   }
 }
 
-export function isTrackingEnabled(): boolean {
+/** The Meta Pixel id, present only in public pages served in production (api/seo.py). */
+export function readMetaPixelId(): string | null {
+  if (typeof document === 'undefined') return null
+  const el = document.getElementById('north-meta-config')
+  if (!el?.textContent) return null
+  try {
+    return cleanId((JSON.parse(el.textContent) as Record<string, unknown>).pixelId, META_PIXEL_ID_RE)
+  } catch {
+    return null
+  }
+}
+
+function isGoogleEnabled(): boolean {
   return readGoogleConfig().mode !== 'none'
+}
+
+/** True when anything on this page depends on the visitor's consent. */
+export function isTrackingEnabled(): boolean {
+  return isGoogleEnabled() || readMetaPixelId() !== null
 }
 
 export function loadStoredConsent(): ConsentChoice | null {
@@ -114,7 +137,8 @@ export function loadStoredConsent(): ConsentChoice | null {
     const parsed = JSON.parse(raw) as Partial<ConsentChoice>
     if (
       parsed &&
-      parsed.version === 1 &&
+      // Someone who allowed advertising before version 2 is asked again; a refusal still stands.
+      (parsed.version === CONSENT_VERSION || (parsed.version === 1 && parsed.ads === false)) &&
       typeof parsed.analytics === 'boolean' &&
       typeof parsed.ads === 'boolean' &&
       typeof parsed.updatedAt === 'string'
@@ -154,7 +178,7 @@ function consentPayload(analytics: boolean, ads: boolean) {
 
 /** Update Google Consent Mode v2 state in the browser. */
 export function applyConsentUpdate(analytics: boolean, ads: boolean): void {
-  if (typeof window === 'undefined' || !isTrackingEnabled()) return
+  if (typeof window === 'undefined' || !isGoogleEnabled()) return
   window.dataLayer = window.dataLayer || []
   if (typeof window.gtag !== 'function') {
     window.gtag = function gtag(...args: unknown[]) {
@@ -166,7 +190,7 @@ export function applyConsentUpdate(analytics: boolean, ads: boolean): void {
 
 export function saveConsent(analytics: boolean, ads: boolean): ConsentChoice {
   const choice: ConsentChoice = {
-    version: 1,
+    version: CONSENT_VERSION,
     analytics,
     ads,
     updatedAt: new Date().toISOString(),

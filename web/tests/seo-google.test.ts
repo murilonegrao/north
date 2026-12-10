@@ -94,7 +94,7 @@ describe('Consent Mode v2 and ConsentBanner', () => {
     await wrapper.get('[data-test="consent-reject"]').trigger('click')
     expect(wrapper.find('[data-test="consent-banner"]').exists()).toBe(false)
     expect(JSON.parse(window.localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({
-      version: 1,
+      version: 2,
       analytics: false,
       ads: false,
     })

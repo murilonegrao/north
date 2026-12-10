@@ -50,6 +50,7 @@ describe('legal pages', () => {
     expect(body.text()).toContain(`CNPJ ${OPERATOR.cnpj}`)
     expect(body.text()).toContain('não usa cookies')
     expect(body.text()).toContain('Consent Mode v2')
+    expect(body.text()).toContain('Pixel da Meta')
     // Every entry of the table of contents points to a heading on the page.
     for (const a of wrapper.get('.contents').findAll('a')) {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
@@ -70,16 +71,17 @@ describe('legal pages', () => {
     expect(body.find(`a[href="/en/privacy"]`).exists()).toBe(true)
   })
 
-  it('lists every browser storage key in the cookie policy, and the only cookie', async () => {
+  it('lists every browser storage key in the cookie policy, and every cookie', async () => {
     const wrapper = await mountAt('/en/cookies')
     expect(wrapper.get('h1').text()).toBe('Cookie policy')
     const body = wrapper.get('.legal-body')
     expect(body.text()).toContain(`CNPJ ${OPERATOR.cnpj}`)
     // Keep in step with theme.ts, i18n.ts, placement/result.ts, analytics.ts, admin/guard.ts and api/admin/deps.py.
-    for (const key of ['north.locale', 'north.theme', 'north.placement.results', 'north.consent', 'north.admin.locale', '__Host-north_admin']) {
+    for (const key of ['north.locale', 'north.theme', 'north.placement.results', 'north.consent', 'north.admin.locale', '__Host-north_admin', '_fbp', '_fbc']) {
       expect(body.text()).toContain(key)
     }
     expect(body.text()).toContain('Consent Mode v2')
+    expect(body.text()).toContain('Pixel da Meta')
     for (const a of wrapper.get('.contents').findAll('a')) {
       expect(body.find(a.attributes('href')!).exists()).toBe(true)
     }

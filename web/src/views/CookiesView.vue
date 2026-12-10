@@ -3,7 +3,8 @@
 // date in COOKIES_UPDATED: admin session cookie (api/admin/deps.py), CSRF token kept in memory
 // (admin/session.ts), localStorage keys (theme.ts, index.html, i18n.ts, placement/result.ts,
 // analytics.ts, admin/guard.ts), self-hosted fonts (main.ts), optional Google tags with Consent
-// Mode v2 (api/seo.py, analytics.ts, ConsentBanner.vue), and the CSP in api/app.py.
+// Mode v2 (api/seo.py, analytics.ts, ConsentBanner.vue), the Meta Pixel (metaPixel.ts), and the
+// CSP in api/app.py.
 import { computed } from 'vue'
 import { isTrackingEnabled, openConsentPreferences } from '../analytics'
 import LegalPage from '../components/LegalPage.vue'
@@ -46,8 +47,12 @@ const sections = [
         Consent Mode v2) e só são ativados com a sua escolha explícita no aviso de preferências.
       </li>
       <li>
-        Quando nenhuma ferramenta de medição estiver configurada no servidor, nenhum script externo do Google é
-        carregado e nenhum aviso de consentimento é exibido.
+        O <strong>Pixel da Meta</strong> só é carregado depois que você aceita a categoria Publicidade. Sem o
+        aceite, nada é enviado à Meta e nenhum cookie dela é gravado.
+      </li>
+      <li>
+        Quando nenhuma ferramenta de medição estiver configurada no servidor, nenhum script externo do Google
+        ou da Meta é carregado e nenhum aviso de consentimento é exibido.
       </li>
     </ul>
 
@@ -59,7 +64,7 @@ const sections = [
     </p>
 
     <h2 id="site-publico">3. No site público</h2>
-    <p>Nenhum cookie. No armazenamento local do navegador:</p>
+    <p>Nenhum cookie sem o seu aceite. No armazenamento local do navegador:</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -88,7 +93,7 @@ const sections = [
             <td><code>north.consent</code></td>
             <td>
               Guardar a sua escolha de consentimento (medição de audiência e publicidade) quando as
-              ferramentas opcionais do Google estiverem habilitadas.
+              ferramentas opcionais do Google ou da Meta estiverem habilitadas.
             </td>
             <td>Até você alterar ou apagar</td>
           </tr>
@@ -100,6 +105,26 @@ const sections = [
       salva suas preferências de consentimento. Se o navegador bloquear o armazenamento, o site continua
       funcionando; ele apenas não lembra a escolha.
     </p>
+    <p>Só se você aceitar a categoria <strong>Publicidade</strong>, o Pixel da Meta grava estes cookies:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">Nome</th><th scope="col">Para quê</th><th scope="col">Duração</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>_fbp</code></td>
+            <td>Identificar o navegador para medir anúncios e fazer remarketing na Meta.</td>
+            <td>90 dias, ou até você recusar</td>
+          </tr>
+          <tr>
+            <td><code>_fbc</code></td>
+            <td>Guardar o identificador do clique quando você chega por um anúncio da Meta.</td>
+            <td>90 dias, ou até você recusar</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 id="area-administrativa">4. Na área administrativa</h2>
     <p>Usada só pela equipe que cuida dos dados, com conta criada por um administrador.</p>
@@ -134,8 +159,8 @@ const sections = [
 
     <h2 id="terceiros">5. Terceiros</h2>
     <p>
-      As fontes do site são servidas pelo próprio North (sem Google Fonts). Quando nenhuma tag do Google
-      estiver configurada no servidor, a política de segurança (CSP) só permite scripts e conteúdo do próprio
+      As fontes do site são servidas pelo próprio North (sem Google Fonts). Quando nenhuma tag do Google nem o
+      Pixel da Meta estiver configurado no servidor, a política de segurança (CSP) só permite scripts e conteúdo do próprio
       North. Os links para fontes oficiais abrem sites de terceiros, que têm as suas próprias políticas de
       cookies.
     </p>
@@ -147,6 +172,13 @@ const sections = [
       <code>ad_personalization</code> em <code>denied</code>) até que você aceite por categoria. Nenhum dado
       pessoal de identificação (nome, e-mail, texto digitado na busca ou resultado do teste de nivelamento) é
       enviado ao Google.
+    </p>
+    <p>
+      O Pixel da Meta (Meta Platforms, Inc., dona do Facebook e do Instagram) serve para medir os nossos
+      anúncios e mostrá-los de novo a quem visitou o site (remarketing). Com o seu aceite em Publicidade, ele
+      recebe as páginas públicas visitadas, o clique em links de e-mail ou WhatsApp e dados técnicos do
+      navegador. Nunca funciona na área administrativa e não recebe o texto da busca, o resultado do teste de
+      nivelamento, o seu nome nem o seu e-mail.
     </p>
     <p>
       A Cloudflare, Inc. fica entre o seu navegador e o servidor para proteger e entregar as páginas. Hoje
@@ -165,11 +197,12 @@ const sections = [
       aqui.
     </p>
     <p>
-      Quando a medição opcional do Google estiver desativada no servidor, nenhum cookie de análise ou
-      publicidade existe e nenhum banner é exibido. Quando estiver ativada, mostramos um aviso discreto com
+      Quando a medição opcional do Google e o Pixel da Meta estiverem desativados no servidor, nenhum cookie de análise ou
+      publicidade existe e nenhum banner é exibido. Quando algum estiver ativado, mostramos um aviso discreto com
       as opções <strong>Aceitar tudo</strong>, <strong>Recusar tudo</strong> e <strong>Preferências</strong>
       igualmente acessíveis; você pode mudar ou revogar a sua escolha a qualquer momento pelo link
-      <strong>Preferências de cookies</strong> no rodapé.
+      <strong>Preferências de cookies</strong> no rodapé. Ao recusar a Publicidade, o Pixel da Meta para de
+      enviar dados e os cookies <code>_fbp</code> e <code>_fbc</code> são apagados.
     </p>
     <p v-if="trackingEnabled">
       <button type="button" class="prefs-button" data-test="cookies-open-prefs" @click="openConsentPreferences">
@@ -199,7 +232,8 @@ const sections = [
     </p>
     <p class="history">
       Histórico: 4 de dezembro de 2026, primeira versão; 6 de dezembro de 2026, inclusão de
-      <code>north.consent</code> e das regras de consentimento (Google Consent Mode v2) para medição opcional.
+      <code>north.consent</code> e das regras de consentimento (Google Consent Mode v2) para medição opcional;
+      9 de dezembro de 2026, inclusão do Pixel da Meta.
     </p>
   </LegalPage>
 </template>

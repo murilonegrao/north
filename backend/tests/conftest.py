@@ -159,6 +159,12 @@ def telemetry_capture():
 
 
 @pytest.fixture(autouse=True)
+def no_meta_pixel(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The pixel is off in tests, also in those that use the production public URL."""
+    monkeypatch.setenv("NORTH_META_PIXEL_ID", "")
+
+
+@pytest.fixture(autouse=True)
 def no_personal_data_in_telemetry(telemetry_capture) -> Iterator[None]:
     """Every test: no span, metric point or log line may carry personal data or a secret
     (LGPD, record 0010). Fixtures hold made-up contacts, so a leak of theirs fails here."""

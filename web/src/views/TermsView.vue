@@ -121,7 +121,8 @@ const sections = [
     <p>
       O tratamento de dados pessoais está descrito na
       <RouterLink :to="`/${prefix}/privacy`">Política de privacidade</RouterLink>. Em resumo: o site público
-      não pede cadastro, não usa cookies e guarda o resultado do teste de nivelamento só no seu navegador.
+      não pede cadastro, só usa cookies de medição e publicidade se você aceitar e guarda o resultado do
+      teste de nivelamento só no seu navegador.
     </p>
 
     <h2 id="mudancas">11. Mudanças nestes termos</h2>
@@ -135,6 +136,7 @@ const sections = [
       Valem as leis do Brasil. Fica eleito o foro do domicílio do usuário, quando consumidor; nos demais
       casos, o foro de {{ OPERATOR.city }}.
     </p>
-    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão.</p>
+    <p class="history">Histórico: 4 de dezembro de 2026, primeira versão; 9 de dezembro de 2026, resumo de
+      privacidade atualizado.</p>
   </LegalPage>
 </template>

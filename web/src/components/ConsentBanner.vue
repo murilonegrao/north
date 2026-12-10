@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // LGPD / GDPR + Google Consent Mode v2 banner.
-// Renders only when Google tracking is configured in runtime settings (never on /admin or when
-// tracking env vars are empty). Accept, Reject, and Preferences are equally accessible.
+// Renders only when Google tracking or the Meta Pixel is configured in runtime settings (never on
+// /admin or when neither is). Accept, Reject, and Preferences are equally accessible.
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
