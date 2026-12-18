@@ -10,7 +10,7 @@ All runtime variables follow North's `NORTH_` prefix (unprefixed equivalents suc
 
 | Variable | Alias | Format / Example | Purpose |
 |---|---|---|---|
-| `NORTH_PUBLIC_URL` | — | `https://north.harpia.info` | Base URL for canonical links, `hreflang`, Open Graph, JSON-LD, `robots.txt`, and `sitemap.xml` (never taken from the request `Host` header). |
+| `NORTH_PUBLIC_URL` | — | `https://north.harpia.info` | Base URL for canonical links, `hreflang`, Open Graph, JSON-LD, `robots.txt`, and the sitemaps (never taken from the request `Host` header). |
 | `NORTH_GTM_ID` | `GTM_ID` | `GTM-XXXXXXX` | Google Tag Manager container ID. When set, **only GTM loads** (standalone `gtag.js` is suppressed to prevent duplicate GA4 events). |
 | `NORTH_GA4_MEASUREMENT_ID` | `GA4_MEASUREMENT_ID` | `G-XXXXXXXXXX` | GA4 measurement ID for direct `gtag.js` loading when `NORTH_GTM_ID` is unset. |
 | `NORTH_GOOGLE_ADS_ID` | `GOOGLE_ADS_ID` | `AW-XXXXXXXXXX` | Google Ads account ID. Loaded via `gtag.js` when `NORTH_GTM_ID` is unset; exposed to conversion helpers. |
@@ -111,8 +111,9 @@ neither.
 
 ## Technical SEO Overview
 
-- **`/robots.txt`**: Dynamic endpoint using `NORTH_PUBLIC_URL`, disallowing `/api/`, `/api`, `/admin/`, and `/admin`, and pointing `Sitemap:` to `{NORTH_PUBLIC_URL}/sitemap.xml`.
-- **`/sitemap.xml`**: Dynamic XML sitemap covering all canonical public static routes (`/{lang}/`, `/programs`, `/english-courses`, `/placement`, `/privacy`, `/terms`, `/cookies`) plus every public degree program (`/programs/{id}`) and English course (`/english-courses/{id}`) from PostgreSQL, with full `xhtml:link` `hreflang` alternates (`en`, `es`, `pt-BR`, `zh-Hans`, `x-default`) and `<lastmod>`.
+- **`/robots.txt`**: Dynamic endpoint using `NORTH_PUBLIC_URL`, disallowing `/api/`, `/api`, `/admin/`, and `/admin`, and pointing `Sitemap:` to the sitemap index, `{NORTH_PUBLIC_URL}/sitemap.xml`.
+- **`/sitemap.xml`**: Dynamic sitemap index (also served at `/sitemap-index.xml`) listing one sitemap per language: `/sitemap-en.xml`, `/sitemap-es.xml`, `/sitemap-pt-br.xml` and `/sitemap-zh-hans.xml`. Each index entry carries the newest `<lastmod>` of its file. `/sitemap.xml` stays the index so the address already submitted to Search Console keeps working.
+- **`/sitemap-{lang}.xml`**: All canonical public static routes of that language (`/{lang}/`, `/programs`, `/english-courses`, `/placement`, `/privacy`, `/terms`, `/cookies`) plus every public degree program (`/programs/{id}`) and English course (`/english-courses/{id}`) from PostgreSQL. Every entry keeps the full `xhtml:link` `hreflang` alternates (`en`, `es`, `pt-BR`, `zh-Hans`, `x-default`); programs carry `<lastmod>`, the UTC date of their last update (static pages carry none). A language past the protocol limits (50,000 URLs or 50 MB uncompressed per file) is split into numbered parts, `/sitemap-{lang}-1.xml`, `/sitemap-{lang}-2.xml` and so on, and the index lists the parts instead. `backend/tests/test_sitemap.py` validates every file against the sitemaps.org schemas.
 - **Canonical & anti-bloat rules**:
   - Clean public routes carry absolute `<link rel="canonical">` and full `hreflang` tags (server-rendered in FastAPI and kept synced in Vue Router).
   - Parameterized filter/search/sort/pagination URLs (`/programs?...`, `/english-courses?...`) point `<link rel="canonical">` to the clean listing page and emit `noindex, follow` (both `<meta name="robots">` and `X-Robots-Tag`) to prevent search-index spam.

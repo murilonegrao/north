@@ -28,9 +28,13 @@ from north.api.seo import (
     META_CONNECT_HOSTS,
     META_IMG_HOSTS,
     META_SCRIPT_HOSTS,
+    SitemapPart,
+    build_sitemap_parts,
+    find_sitemap_part,
     parse_public_route,
     render_robots_txt,
-    render_sitemap_xml,
+    render_sitemap_index,
+    render_sitemap_part,
     render_spa_html,
 )
 from north.repository.db import DatabaseNotConfigured, get_sessionmaker, session_scope
@@ -223,19 +227,36 @@ def robots_txt() -> PlainTextResponse:
     )
 
 
-@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
-def sitemap_xml() -> Response:
+def _sitemap_parts() -> list[SitemapPart]:
     with _optional_session(app) as db:
         try:
-            body = render_sitemap_xml(get_settings(), db)
+            return build_sitemap_parts(get_settings(), db)
         except SQLAlchemyError:
-            logger.warning("sitemap.xml query failed; serving static URLs only", exc_info=True)
-            body = render_sitemap_xml(get_settings(), None)
+            logger.warning("sitemap query failed; serving static URLs only", exc_info=True)
+            return build_sitemap_parts(get_settings(), None)
+
+
+def _xml_response(body: str) -> Response:
     return Response(
         content=body,
         media_type="application/xml; charset=utf-8",
         headers={"Cache-Control": "public, max-age=3600"},
     )
+
+
+# /sitemap.xml stays the index: it is the address already submitted to Search Console.
+@app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/sitemap-index.xml", methods=["GET", "HEAD"], include_in_schema=False)
+def sitemap_index() -> Response:
+    return _xml_response(render_sitemap_index(get_settings(), _sitemap_parts()))
+
+
+@app.api_route("/sitemap-{name}.xml", methods=["GET", "HEAD"], include_in_schema=False)
+def sitemap_part(name: str) -> Response:
+    part = find_sitemap_part(_sitemap_parts(), f"sitemap-{name}.xml")
+    if part is None:
+        raise HTTPException(status_code=404)
+    return _xml_response(render_sitemap_part(part))
 
 
 def mount_web(application: FastAPI, dist: Path) -> None:

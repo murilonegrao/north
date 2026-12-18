@@ -1,4 +1,5 @@
-"""Technical SEO (robots.txt, sitemap.xml, meta/OG/JSON-LD), Google tags and the Meta Pixel id.
+"""Technical SEO (robots.txt, sitemap index and per-locale sitemaps, meta/OG/JSON-LD),
+Google tags and the Meta Pixel id.
 
 All URLs use ``NORTH_PUBLIC_URL`` (never the request ``Host`` header). Tracking scripts and
 verification meta tags are injected strictly from runtime settings and omitted completely on
@@ -7,6 +8,7 @@ verification meta tags are injected strictly from runtime settings and omitted c
 
 from __future__ import annotations
 
+import datetime as dt
 import html
 import json
 import re
@@ -59,8 +61,16 @@ STATIC_PUBLIC_SUFFIXES: tuple[str, ...] = (
     "/cookies",
 )
 
-# Cap DB records in a single sitemap so 4 locales stay below the 50,000-URL sitemap protocol limit.
-SITEMAP_MAX_PROGRAMS = 12_000
+# Sitemap protocol limits per file (sitemaps.org): 50,000 URLs and 50 MB (52,428,800 bytes)
+# uncompressed. A locale past either one is split into numbered parts.
+SITEMAP_MAX_URLS = 50_000
+SITEMAP_MAX_BYTES = 50 * 1024 * 1024
+_URLSET_HEADER = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+    '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+)
+_URLSET_FOOTER = "</urlset>\n"
 
 PROGRAM_ID_RE = re.compile(r"^[a-z0-9]{1,12}(?:-[a-z0-9]{1,12}){1,5}$")
 _HTML_OPEN_RE = re.compile(r"<html\b[^>]*>", re.I)
@@ -266,7 +276,7 @@ def lookup_program_seo(
 
 
 def render_robots_txt(settings: Settings) -> str:
-    """Generate robots.txt with absolute Sitemap URL and Disallow rules for internal routes."""
+    """Generate robots.txt pointing at the sitemap index and Disallow rules for internal routes."""
     base = settings.canonical_public_url()
     lines = [
         "User-agent: *",
@@ -296,38 +306,118 @@ def _sitemap_url_block(base: str, prefix: str, suffix: str, lastmod: str | None 
     return "\n".join(parts)
 
 
-def render_sitemap_xml(settings: Settings, db: Session | None = None) -> str:
-    """Generate sitemap.xml with canonical multilingual URLs and hreflang alternates."""
+@dataclass(frozen=True, slots=True)
+class SitemapPart:
+    """One sitemap file: the URLs of one locale, or one numbered slice of them."""
+
+    locale: SeoLocale
+    number: int | None  # None when the whole locale fits in one file
+    blocks: tuple[str, ...]
+    lastmod: str | None  # newest <lastmod> of its URLs; None when none has one
+
+    @property
+    def filename(self) -> str:
+        if self.number is None:
+            return f"sitemap-{self.locale.prefix}.xml"
+        return f"sitemap-{self.locale.prefix}-{self.number}.xml"
+
+
+def _sitemap_entries(db: Session | None) -> list[tuple[str, str | None]]:
+    """Canonical suffixes with their lastmod date, static pages first, then every program."""
+    entries: list[tuple[str, str | None]] = [(suffix, None) for suffix in STATIC_PUBLIC_SUFFIXES]
+    if db is None:
+        return entries
+    rows = db.execute(
+        select(Program.id, Program.kind, Program.updated_at)
+        .where(Program.kind.in_(("degree", "language_course")))
+        .order_by(Program.kind, Program.id)
+    ).all()
+    for program_id, kind, updated_at in rows:
+        suffix = (
+            f"/english-courses/{program_id}"
+            if kind == "language_course"
+            else f"/programs/{program_id}"
+        )
+        # The UTC date, whatever the time zone of the database connection.
+        lastmod = updated_at.astimezone(dt.UTC).date().isoformat() if updated_at else None
+        entries.append((suffix, lastmod))
+    return entries
+
+
+def _split_blocks(
+    blocks: list[tuple[str, str | None]], max_urls: int, max_bytes: int
+) -> list[list[tuple[str, str | None]]]:
+    """Slice URL blocks so no file passes ``max_urls`` URLs or ``max_bytes`` bytes."""
+    overhead = len(_URLSET_HEADER.encode()) + len(_URLSET_FOOTER.encode())
+    chunks: list[list[tuple[str, str | None]]] = [[]]
+    size = overhead
+    for block, lastmod in blocks:
+        block_size = len(block.encode()) + 1  # trailing newline
+        current = chunks[-1]
+        if current and (len(current) >= max_urls or size + block_size > max_bytes):
+            chunks.append([])
+            size = overhead
+        chunks[-1].append((block, lastmod))
+        size += block_size
+    return chunks
+
+
+def build_sitemap_parts(
+    settings: Settings,
+    db: Session | None = None,
+    *,
+    max_urls: int | None = None,
+    max_bytes: int | None = None,
+) -> list[SitemapPart]:
+    """Every sitemap file: one per locale, split into numbered parts past either limit."""
+    max_urls = SITEMAP_MAX_URLS if max_urls is None else max_urls
+    max_bytes = SITEMAP_MAX_BYTES if max_bytes is None else max_bytes
     base = settings.canonical_public_url()
-    blocks: list[str] = []
-
-    for suffix in STATIC_PUBLIC_SUFFIXES:
-        for loc in SEO_LOCALES:
-            blocks.append(_sitemap_url_block(base, loc.prefix, suffix))
-
-    if db is not None:
-        rows = db.execute(
-            select(Program.id, Program.kind, Program.updated_at)
-            .where(Program.kind.in_(("degree", "language_course")))
-            .order_by(Program.kind, Program.id)
-            .limit(SITEMAP_MAX_PROGRAMS)
-        ).all()
-        for program_id, kind, updated_at in rows:
-            suffix = (
-                f"/english-courses/{program_id}"
-                if kind == "language_course"
-                else f"/programs/{program_id}"
+    entries = _sitemap_entries(db)
+    parts: list[SitemapPart] = []
+    for loc in SEO_LOCALES:
+        blocks = [
+            (_sitemap_url_block(base, loc.prefix, suffix, lastmod), lastmod)
+            for suffix, lastmod in entries
+        ]
+        chunks = _split_blocks(blocks, max_urls, max_bytes)
+        for i, chunk in enumerate(chunks, start=1):
+            dates = [lastmod for _, lastmod in chunk if lastmod]
+            parts.append(
+                SitemapPart(
+                    locale=loc,
+                    number=i if len(chunks) > 1 else None,
+                    blocks=tuple(block for block, _ in chunk),
+                    lastmod=max(dates) if dates else None,
+                )
             )
-            lastmod = updated_at.date().isoformat() if updated_at is not None else None
-            for loc in SEO_LOCALES:
-                blocks.append(_sitemap_url_block(base, loc.prefix, suffix, lastmod))
+    return parts
 
-    header = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
-        '        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-    )
-    return header + "\n".join(blocks) + "\n</urlset>\n"
+
+def find_sitemap_part(parts: list[SitemapPart], filename: str) -> SitemapPart | None:
+    return next((part for part in parts if part.filename == filename), None)
+
+
+def render_sitemap_part(part: SitemapPart) -> str:
+    """One locale's urlset; each URL keeps its hreflang alternates for all locales."""
+    return _URLSET_HEADER + "\n".join(part.blocks) + "\n" + _URLSET_FOOTER
+
+
+def render_sitemap_index(settings: Settings, parts: list[SitemapPart]) -> str:
+    """The sitemap index served at /sitemap.xml and /sitemap-index.xml."""
+    base = settings.canonical_public_url()
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for part in parts:
+        lines.append("  <sitemap>")
+        lines.append(f"    <loc>{xml_escape(f'{base}/{part.filename}')}</loc>")
+        if part.lastmod:
+            lines.append(f"    <lastmod>{xml_escape(part.lastmod)}</lastmod>")
+        lines.append("  </sitemap>")
+    lines.append("</sitemapindex>")
+    return "\n".join(lines) + "\n"
 
 
 def _resolve_title_and_description(
