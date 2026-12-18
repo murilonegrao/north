@@ -23,7 +23,10 @@ from tests.test_admin_api import NEW_PASSWORD, client, env, login, onboard  # no
 SAMPLE = {"username": "ana", "url": "https://x.test/admin/reset#token=abc", "hours": 24,
           "minutes": 30, "ip": "203.0.113.9", "new_email": "new@example.org",
           "agent": "Firefox", "failures": 5, "admin": "bia", "changes": "  - role",
-          "id": 7, "title": "Download and load", "status": "failed", "error": "boom"}
+          "id": 7, "title": "Download and load", "status": "failed", "error": "boom",
+          "kind_label": "Bug", "summary": "x", "message": "y", "reply": "r", "page": "/",
+          "page_locale": "en", "version": "abc", "browser": "b", "account": "a",
+          "screenshot": "none"}
 
 
 # ------------------------------------------------------------------------------ units

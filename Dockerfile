@@ -31,6 +31,9 @@ RUN uv sync --frozen --no-dev
 # the worker runs "Download and load" from the admin without any file copied by hand.
 COPY data/reference ./data/reference
 COPY --from=web /web/dist ./web/dist
+# Commit the image was built from (CI passes github.sha); feedback reports quote it (record 0012).
+ARG GIT_SHA=
+ENV NORTH_GIT_SHA=$GIT_SHA
 ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin north \
  && mkdir -p /data/raw /data/incoming && chown -R north:north /data

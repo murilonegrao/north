@@ -49,6 +49,10 @@
     "job_failed": {
       "subject": "North: job #{id} {status}",
       "body": "O job #{id} ({title}) terminou como “{status}” em {at}.\n\n{error}\n\nLog: {url}"
+    },
+    "feedback": {
+      "subject": "North: {kind_label} — {summary}",
+      "body": "{kind_label}, enviado pelo formulário do site.\n\nO que aconteceu:\n{message}\n\nResponder para: {reply}\nPágina: {page}\nIdioma da página: {page_locale}\nVersão: {version}\nNavegador: {browser}\nConta: {account}\nPrint: {screenshot}\nRecebido em {at}."
     }
   },
   "changes": {
@@ -63,5 +67,14 @@
     "failed": "falhou",
     "attention": "precisa de atenção",
     "cancelled": "cancelado"
+  },
+  "feedback": {
+    "problem": "Relato de erro",
+    "suggestion": "Sugestão",
+    "no_reply": "não informado (não dá para responder)",
+    "no_page": "desconhecida",
+    "anonymous": "sem login",
+    "attached": "em anexo",
+    "none": "nenhum"
   }
 }

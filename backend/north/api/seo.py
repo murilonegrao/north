@@ -197,6 +197,10 @@ def parse_public_route(path: str, query_params: Mapping[str, str] | None = None)
                 canonical_suffix=f"/{first}",
                 noindex_follow=has_query,
             )
+        if first == "feedback":
+            # The report form (record 0012): reachable from every page, never indexed.
+            return RouteInfo(is_admin=False, locale=locale, kind="feedback",
+                             canonical_suffix="/feedback", noindex_follow=True)
         if first in ("placement", "privacy", "terms", "cookies"):
             return RouteInfo(
                 is_admin=False,

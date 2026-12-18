@@ -35,6 +35,7 @@ describe('legal pages', () => {
     const wrapper = await mountAt('/en/')
     const links = wrapper.get('.site-footer').findAll('a').map((a) => [a.text(), a.attributes('href')])
     expect(links).toEqual([
+      ['Report a problem or suggestion', '/en/feedback?from=/en/'],
       ['Privacy', '/en/privacy'],
       ['Terms of use', '/en/terms'],
       ['Cookies', '/en/cookies'],

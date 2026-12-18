@@ -24,6 +24,7 @@ from north.repository.models import (
     AdminSession,
     AuditEntry,
     EmailOutbox,
+    FeedbackSubmission,
     LoginAttempt,
     User,
     UserToken,
@@ -560,6 +561,7 @@ def purge_old_attempts(db: Session, older_than_days: int = 30) -> int:
     used or expired links and old sent messages go too."""
     cut = now() - dt.timedelta(days=older_than_days)
     rows = db.query(LoginAttempt).filter(LoginAttempt.at < cut).delete()
+    db.query(FeedbackSubmission).filter(FeedbackSubmission.at < cut).delete()
     db.query(AdminSession).filter(AdminSession.expires_at < cut).delete()
     db.query(UserToken).filter(UserToken.expires_at < now() - dt.timedelta(days=7)).delete()
     db.query(EmailOutbox).filter(EmailOutbox.created_at < now() - dt.timedelta(days=90),

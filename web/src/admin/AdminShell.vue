@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import SigilMark from '../components/SigilMark.vue'
+import { byCode } from '../locales'
 import { theme, toggleTheme } from '../theme'
 import './admin.css'
 import { patch, post } from './api'
@@ -19,6 +20,12 @@ const router = useRouter()
 installAdminExpiry(router)
 
 const signedIn = computed(() => session.stage === 'ok')
+// Report a problem or suggestion (record 0012): the public form, in the admin's language; the
+// server adds the signed-in account to the email.
+const feedbackLink = computed(() => ({
+  path: `/${byCode(String(locale.value))?.prefix ?? 'en'}/feedback`,
+  query: { from: route.fullPath },
+}))
 const links = computed(() =>
   [
     { to: '/admin', key: 'overview', exact: true, show: true },
@@ -90,6 +97,11 @@ async function changeLocale(event: Event) {
     <main id="admin-main" class="container admin-main">
       <RouterView />
     </main>
+    <footer class="admin-footer">
+      <div class="container footer-row">
+        <RouterLink :to="feedbackLink" class="footer-report" data-test="feedback-link">{{ t('feedback.link') }}</RouterLink>
+      </div>
+    </footer>
   </div>
 </template>
 
@@ -184,6 +196,30 @@ async function changeLocale(event: Event) {
 }
 .who {
   color: var(--text);
+}
+.admin-footer {
+  border-block-start: 1px solid var(--border);
+}
+.admin-footer .footer-row {
+  display: flex;
+  max-inline-size: 72rem;
+  padding-block: 0.75rem;
+}
+.footer-report {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.875rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+.footer-report:hover,
+.footer-report:focus-visible {
+  border-color: var(--accent);
 }
 .admin-main {
   flex: 1;

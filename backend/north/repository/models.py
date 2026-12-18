@@ -27,6 +27,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     MetaData,
     Numeric,
     Text,
@@ -389,6 +390,12 @@ class EmailOutbox(Base):
     last_error: Mapped[str | None] = mapped_column(Text)
     # W3C traceparent of the request that queued it (record 0010): sending continues that trace.
     traceparent: Mapped[str | None] = mapped_column(Text)
+    # Feedback reports (record 0012): the reporter's address as Reply-To and one image, removed
+    # from the row once sent.
+    reply_to: Mapped[str | None] = mapped_column(Text)
+    attachment: Mapped[bytes | None] = mapped_column(LargeBinary)
+    attachment_name: Mapped[str | None] = mapped_column(Text)
+    attachment_type: Mapped[str | None] = mapped_column(Text)
 
 
 class AdminSession(Base):
@@ -420,6 +427,19 @@ class LoginAttempt(Base):
     username: Mapped[str] = mapped_column(Text)
     stage: Mapped[str] = mapped_column(Text)  # password, totp
     ok: Mapped[bool] = mapped_column(Boolean)
+
+
+class FeedbackSubmission(Base):
+    """One "report a problem or suggestion" form sent (record 0012): only what the hourly
+    limits need. Purged with the login attempts."""
+
+    __tablename__ = "feedback_submissions"
+    __table_args__ = (Index("ix_feedback_submissions_ip_at", "ip", "at"),
+                      Index("ix_feedback_submissions_user_id_at", "user_id", "at"))
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    at: Mapped[dt.datetime] = _now()
+    ip: Mapped[str | None] = mapped_column(Text)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 class AuditEntry(Base):

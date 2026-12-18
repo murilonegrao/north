@@ -22,6 +22,11 @@ const inPlacement = computed(() => route.path.startsWith(placementPath.value))
 const privacyPath = computed(() => `/${prefix.value}/privacy`)
 const termsPath = computed(() => `/${prefix.value}/terms`)
 const cookiesPath = computed(() => `/${prefix.value}/cookies`)
+const feedbackPath = computed(() => `/${prefix.value}/feedback`)
+// The form tells the team which page the report is about.
+const feedbackLink = computed(() =>
+  route.name === 'feedback' ? { path: feedbackPath.value, query: route.query } : { path: feedbackPath.value, query: { from: route.fullPath } },
+)
 const themeLabel = computed(() => (theme.value === 'dark' ? t('theme.toLight') : t('theme.toDark')))
 // The admin area has its own layout (AdminShell): no public header, notice or footer.
 const isAdmin = computed(() => route.meta.admin === true)
@@ -65,6 +70,7 @@ const trackingEnabled = computed(() => isTrackingEnabled())
     <div class="container footer-row">
       <SigilMark :size="20" />
       <span>{{ t('footer.license') }}</span>
+      <RouterLink :to="feedbackLink" class="footer-report" data-test="feedback-link">{{ t('feedback.link') }}</RouterLink>
       <nav class="footer-nav" :aria-label="t('footer.legal')">
         <RouterLink :to="privacyPath" class="footer-link">{{ t('footer.privacy') }}</RouterLink>
         <RouterLink :to="termsPath" class="footer-link">{{ t('footer.terms') }}</RouterLink>
@@ -187,6 +193,21 @@ main {
   padding-block: 1.25rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
+}
+/* Easy to find and to tap: a 44px target with a visible edge, the accent on hover. */
+.footer-report {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.875rem;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+}
+.footer-report:hover,
+.footer-report:focus-visible {
+  border-color: var(--accent);
 }
 .footer-nav {
   display: flex;
