@@ -1,4 +1,4 @@
-"""North: a map of US master's programs for international students."""
+"""North: real paths to study, work and move abroad, verified against official sources."""
 
 from importlib.metadata import PackageNotFoundError, version
 

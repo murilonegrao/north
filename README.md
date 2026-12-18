@@ -2,9 +2,9 @@
 
 # North
 
-*A map of US master's programs for international students.*
+*Real paths to study, work, and move abroad safely — verified against official government sources, with zero agency hype.*
 
-North maps, verifies and compares on-campus master's programs in the US from the point of view of someone who needs an F-1 visa and brings dependents. Every data point carries its source, date and verification status, so unknown data is never confused with negative data.
+North starts with on-campus master's programs in the US (STEM OPT, I-20 and accreditation) and English courses in Ireland (Stamp 2), seen from the point of view of someone who needs a student visa and brings dependents. Every data point carries its source, date and verification status, so unknown data is never confused with negative data.
 
 > **Not immigration advice; check the official source.**
 
