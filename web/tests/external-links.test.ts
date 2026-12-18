@@ -205,5 +205,6 @@ describe('external links on rendered pages', () => {
     // The sweep must actually meet external links, or it proves nothing.
     expect(external).toBeGreaterThan(5)
     expect(unsafe).toEqual([])
-  })
+    // Mounting every public page takes 3-5 s locally, right at Vitest's 5 s default.
+  }, 30_000)
 })
