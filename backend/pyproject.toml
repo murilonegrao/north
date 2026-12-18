@@ -37,7 +37,7 @@ module-root = ""
 
 [tool.uv]
 # Only resolve releases that have been public for at least two weeks.
-exclude-newer = "2026-11-07T00:00:00Z"
+exclude-newer = "2026-12-04T00:00:00Z"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
