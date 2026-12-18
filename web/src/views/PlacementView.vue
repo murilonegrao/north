@@ -174,7 +174,7 @@ const review = computed(() => steps.filter((s) => answers.value[s.item.id] !== s
             <tr v-for="(r, i) in g.rows" :key="r.scale">
               <th v-if="i === 0" scope="row" :rowspan="g.rows.length">{{ TEST_NAMES[g.test] }}</th>
               <td>{{ rangeText(r) }}</td>
-              <td><a :href="r.sourceUrl" rel="noopener" target="_blank">{{ t('placement.checkedOn', { date: r.checkedOn }) }}</a></td>
+              <td><a :href="r.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t('placement.checkedOn', { date: r.checkedOn }) }}</a></td>
             </tr>
           </template>
         </tbody>
