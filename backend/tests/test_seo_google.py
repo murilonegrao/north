@@ -1,10 +1,9 @@
-"""Tests for technical SEO, robots.txt, sitemap.xml, JSON-LD, Google tags, Consent Mode v2 & CSP."""
+"""Tests for technical SEO, robots.txt, JSON-LD, Google tags, Consent Mode v2 & CSP."""
 
 from __future__ import annotations
 
 import json
 import re
-import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -15,8 +14,7 @@ from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from north.api.app import app, inline_script_hashes, mount_web
-from north.api.seo import ROUTE_META, SEO_LOCALES, STATIC_PUBLIC_SUFFIXES, render_spa_html
-from north.repository.db import session_scope
+from north.api.seo import ROUTE_META, SEO_LOCALES, render_spa_html
 from north.repository.models import Program
 from north.settings import Settings, get_settings
 from north.telemetry import FASTAPI_TELEMETRY_OFF
@@ -122,7 +120,8 @@ def test_google_settings_rejects_unsafe_values(
         Settings()
 
 
-# ----------------------------------------------------------------------- robots.txt & sitemap.xml
+# ----------------------------------------------------------------------- robots.txt
+# The sitemap index and per-locale sitemaps are tested in test_sitemap.py.
 
 
 def test_robots_txt_uses_public_url_and_blocks_internal_routes(
@@ -136,39 +135,6 @@ def test_robots_txt_uses_public_url_and_blocks_internal_routes(
     assert "Disallow: /admin/" in r.text
     assert "Sitemap: https://north.harpia.info/sitemap.xml" in r.text
     assert TestClient(app).head("/robots.txt").status_code == 200
-
-
-def test_sitemap_xml_static_urls_and_hreflang_without_db(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("NORTH_PUBLIC_URL", "https://north.harpia.info")
-    monkeypatch.delenv("NORTH_DATABASE_URL", raising=False)
-    r = TestClient(app).get("/sitemap.xml")
-    assert r.status_code == 200
-    assert "application/xml" in r.headers["content-type"]
-
-    root = ET.fromstring(r.text)
-    ns = {
-        "sm": "http://www.sitemaps.org/schemas/sitemap/0.9",
-        "xhtml": "http://www.w3.org/1999/xhtml",
-    }
-    urls = root.findall("sm:url", ns)
-    assert len(urls) == len(STATIC_PUBLIC_SUFFIXES) * len(SEO_LOCALES)
-
-    locs = {u.findtext("sm:loc", namespaces=ns) for u in urls}
-    assert "https://north.harpia.info/en/" in locs
-    assert "https://north.harpia.info/pt-br/programs" in locs
-    assert "https://north.harpia.info/es/english-courses" in locs
-    assert "https://north.harpia.info/zh-hans/placement" in locs
-    assert not any("/admin" in (loc or "") or "/api" in (loc or "") for loc in locs)
-
-    # Every URL entry has all 4 locale alternates plus x-default.
-    first_links = {
-        link.attrib["hreflang"]: link.attrib["href"]
-        for link in urls[0].findall("xhtml:link", ns)
-    }
-    assert set(first_links) == {"en", "es", "pt-BR", "zh-Hans", "x-default"}
-    assert first_links["x-default"] == first_links["en"]
 
 
 # ----------------------------------------------------------------------- SEO head & JSON-LD
@@ -370,25 +336,7 @@ def test_seo_locales_stay_in_sync_with_web_locales() -> None:
 # ----------------------------------------------------------------------- database-backed SEO
 
 
-def test_sitemap_and_program_detail_seo_from_database(
-    session: Session, loaded: dict, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("NORTH_PUBLIC_URL", "https://north.harpia.info")
-
-    def override() -> Iterator[Session]:
-        yield session
-
-    app.dependency_overrides[session_scope] = override
-    try:
-        sitemap = TestClient(app).get("/sitemap.xml")
-    finally:
-        app.dependency_overrides.clear()
-
-    assert sitemap.status_code == 200
-    assert "https://north.harpia.info/en/programs/900001-110701" in sitemap.text
-    assert "https://north.harpia.info/pt-br/programs/900001-110701" in sitemap.text
-    assert "<lastmod>" in sitemap.text
-
+def test_program_detail_seo_from_database(session: Session, loaded: dict) -> None:
     # Program detail HTML renders EducationalOccupationalProgram JSON-LD without fabricating data.
     settings = Settings(public_url="https://north.harpia.info")
     html_known, _ = render_spa_html(

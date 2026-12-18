@@ -16,7 +16,7 @@ spec:
             - {name: NORTH_INCOMING_DIR, value: /data/incoming}
             # Cloudflare sets this header; login throttling and the audit log use it.
             - {name: NORTH_CLIENT_IP_HEADER, value: cf-connecting-ip}
-            # Base of email links, canonical URLs, robots.txt and sitemap.xml; never from Host.
+            # Base of email links, canonical URLs, robots.txt and the sitemaps; never from Host.
             - {name: NORTH_PUBLIC_URL, value: "https://north.harpia.info"}
             # Optional Google integrations (docs/google-seo-setup.md). Leave unset until active.
             # - {name: NORTH_GTM_ID, value: "GTM-XXXXXXX"}
