@@ -331,6 +331,8 @@ def test_seo_locales_stay_in_sync_with_web_locales() -> None:
         assert seo_meta["terms"]["title"] == web_json["legal"]["terms"]["pageTitle"]
         assert seo_meta["cookies"]["title"] == web_json["legal"]["cookies"]["pageTitle"]
         assert seo_meta["cookies"]["description"] == web_json["legal"]["cookies"]["pageDescription"]
+        assert seo_meta["feedback"]["title"] == web_json["feedback"]["pageTitle"]
+        assert seo_meta["feedback"]["description"] == web_json["feedback"]["pageDescription"]
 
 
 # ----------------------------------------------------------------------- database-backed SEO

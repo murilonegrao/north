@@ -470,5 +470,37 @@
       "title": "广告测量",
       "description": "广告系列测量与再营销（Google Ads 和 Meta Pixel）。在你同意之前默认关闭。"
     }
+  },
+  "feedback": {
+    "link": "报告问题或提出建议",
+    "pageTitle": "报告问题或提出建议 · North",
+    "pageDescription": "告诉 North 团队网站上的错误或改进想法。",
+    "heading": "报告问题或提出建议",
+    "intro": "发现了错误或有想法？请在这里告诉我们，团队会阅读每一条反馈。",
+    "kind": "类型",
+    "kindProblem": "问题",
+    "kindSuggestion": "建议",
+    "message": "发生了什么？",
+    "messageHint": "你做了什么、期望看到什么、实际看到了什么。必填。",
+    "email": "用于回复的电子邮箱（可选）",
+    "emailHint": "仅用于回复此反馈。",
+    "screenshot": "截图（可选）",
+    "screenshotHint": "一张图片，不超过 5 MB。",
+    "website": "请保持此字段为空",
+    "privacy": "我们还会收到你来自的页面、浏览器和网站版本。",
+    "send": "发送",
+    "sending": "正在发送…",
+    "received": "已收到，谢谢",
+    "receivedBody": "你的反馈已送达团队。",
+    "back": "返回之前的页面",
+    "errors": {
+      "required": "请描述发生了什么。",
+      "email": "请检查此电子邮箱。",
+      "imageType": "请选择图片文件（PNG、JPEG、GIF 或 WebP）。",
+      "imageSize": "图片超过 5 MB。",
+      "tooMany": "过去一小时内从这里发送的反馈过多，请稍后再试。",
+      "expired": "表单已过期。请刷新页面后重新发送。",
+      "generic": "无法发送，请稍后再试。"
+    }
   }
 }

@@ -99,6 +99,16 @@ const sections = [
       Base legal: consentimento (art. 7º, I). Para revogar, abra <strong>Preferências de cookies</strong> no
       rodapé e escolha <strong>Recusar tudo</strong>: o envio para na hora e esses cookies são apagados.
     </p>
+    <h3 id="relatos">Relatos de erro e sugestões</h3>
+    <p>
+      Se você usar o formulário <strong>Reportar erro ou sugestão</strong>, recebemos por e-mail o que você
+      escrever, o tipo (erro ou sugestão), o e-mail para resposta e o print, se você os informar, e também a
+      página de onde veio, o idioma, a identificação do navegador e a versão do site; se você estiver na área
+      administrativa, também o número e o nome da sua conta. Para limitar abusos, guardamos o endereço IP e a
+      hora de cada envio por 30 dias. Finalidade: corrigir e melhorar o site e responder a você. Base legal:
+      legítimo interesse (art. 7º, IX) e, para responder, o seu pedido (art. 7º, V). O print é apagado do
+      sistema assim que o e-mail é enviado.
+    </p>
     <p>
       O North não pede o seu perfil familiar, sua renda ou seus documentos. Os links para as fontes oficiais
       levam a sites de terceiros, que têm as suas próprias políticas.
@@ -162,8 +172,8 @@ const sections = [
         Servidor da {{ OPERATOR.brand }}: roda o sistema e o banco de dados, com conexão cifrada entre eles.
       </li>
       <li>
-        Hostinger (servidor de e-mail): envia os e-mails da área administrativa. Recebe o destinatário, o
-        assunto e o conteúdo de cada mensagem.
+        Hostinger (servidor de e-mail): envia os e-mails da área administrativa e os relatos de erro e
+        sugestões. Recebe o destinatário, o assunto e o conteúdo de cada mensagem.
       </li>
       <li>
         Google LLC (opcional, apenas quando configurado pelo operador nas páginas públicas e conforme o seu
@@ -202,6 +212,10 @@ const sections = [
         Equipe: os dados da conta ficam enquanto ela existir. Tentativas de entrada e sessões encerradas são
         apagadas após 30 dias; links de redefinição e confirmação, 7 dias após vencerem; cópias dos e-mails
         enviados, após 90 dias (o conteúdo de e-mails com link de acesso é apagado logo após o envio).
+      </li>
+      <li>
+        Relatos de erro e sugestões: o e-mail recebido fica na caixa da equipe pelo tempo necessário para
+        tratar o relato; a cópia no sistema, por 90 dias; o IP e a hora do envio, por 30 dias.
       </li>
       <li>
         Registro de auditoria: não é alterado nem apagado, porque serve de prova de quem fez o quê.
@@ -257,7 +271,8 @@ const sections = [
     <p class="history">
       Histórico: 4 de dezembro de 2026, primeira versão e link para a Política de cookies; 6 de dezembro de
       2026, inclusão das regras de medição opcional do Google com Consent Mode v2; 9 de dezembro de 2026,
-      inclusão do Pixel da Meta, mediante consentimento, e uso para publicidade só com consentimento.
+      inclusão do Pixel da Meta, mediante consentimento, e uso para publicidade só com consentimento; 18 de
+      dezembro de 2026, inclusão do formulário de relatos de erro e sugestões.
     </p>
   </LegalPage>
 </template>

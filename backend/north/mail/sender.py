@@ -54,11 +54,16 @@ def build(row: EmailOutbox, settings: Settings) -> EmailMessage:
     msg["Date"] = formatdate(localtime=False)
     domain = parseaddr(settings.mail_from or "")[1].rpartition("@")[2] or None
     msg["Message-ID"] = make_msgid(domain=domain)
-    if settings.mail_reply_to:
-        msg["Reply-To"] = settings.mail_reply_to
+    reply_to = row.reply_to or settings.mail_reply_to
+    if reply_to:
+        msg["Reply-To"] = reply_to
     # RFC 3834: no out-of-office replies to automatic messages.
     msg["Auto-Submitted"] = "auto-generated"
     msg.set_content(row.body)
+    if row.attachment and row.attachment_type:
+        maintype, _, subtype = row.attachment_type.partition("/")
+        msg.add_attachment(row.attachment, maintype=maintype, subtype=subtype,
+                           filename=row.attachment_name or "attachment")
     return msg
 
 
@@ -98,6 +103,8 @@ def _settle(row: EmailOutbox, error: str | None, *, permanent: bool = False) -> 
         row.status, row.sent_at, row.last_error = "sent", now(), None
         if row.sensitive:
             row.body = "[removed after sending: it held a single-use link]"
+        if row.attachment is not None:  # a screenshot is kept only until it is delivered
+            row.attachment = None
         return "sent"
     row.attempts += 1
     row.last_error = error[:500]

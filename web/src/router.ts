@@ -71,6 +71,13 @@ export const router = createRouter({
       meta: { titleKey: 'legal.cookies.pageTitle', descriptionKey: 'legal.cookies.pageDescription' },
     },
     {
+      // Report a problem or suggestion (record 0012): linked from every footer, never indexed.
+      path: `/:lang(${prefixes})/feedback`,
+      name: 'feedback',
+      component: () => import('./views/FeedbackView.vue'),
+      meta: { titleKey: 'feedback.pageTitle', descriptionKey: 'feedback.pageDescription', noindex: true },
+    },
+    {
       // Admin area (record 0006): lazy chunk, never indexed, its own layout.
       path: '/admin',
       component: () => import('./admin/AdminShell.vue'),
@@ -131,7 +138,7 @@ router.afterEach((to, from) => {
     localeCode: i18n.global.locale.value,
     title,
     description,
-    noindexFollow: LISTING_ROUTES.has(routeName) && hasQuery,
+    noindexFollow: (LISTING_ROUTES.has(routeName) && hasQuery) || to.meta.noindex === true,
     includeWebApp: WEBAPP_ROUTES.has(routeName),
   })
   // Initial load page_view is handled by GTM/gtag bootstrap; track subsequent SPA transitions.

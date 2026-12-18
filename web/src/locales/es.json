@@ -470,5 +470,37 @@
       "title": "Publicidad",
       "description": "Medición de campañas y remarketing (Google Ads y píxel de Meta). Desactivada por defecto hasta que la autorices."
     }
+  },
+  "feedback": {
+    "link": "Reportar un error o sugerencia",
+    "pageTitle": "Reportar un error o sugerencia · North",
+    "pageDescription": "Cuéntale al equipo de North un error en el sitio o una idea para mejorarlo.",
+    "heading": "Reportar un error o sugerencia",
+    "intro": "¿Encontraste algo mal o tienes una idea? Cuéntanos aquí; el equipo lee cada reporte.",
+    "kind": "Tipo",
+    "kindProblem": "Error",
+    "kindSuggestion": "Sugerencia",
+    "message": "¿Qué pasó?",
+    "messageHint": "Qué hiciste, qué esperabas y qué viste. Obligatorio.",
+    "email": "Tu correo para responderte (opcional)",
+    "emailHint": "Solo para responder a este reporte.",
+    "screenshot": "Captura de pantalla (opcional)",
+    "screenshotHint": "Una imagen, hasta 5 MB.",
+    "website": "Deja este campo vacío",
+    "privacy": "También recibimos la página de la que vienes, tu navegador y la versión del sitio.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "received": "Recibido, gracias",
+    "receivedBody": "Tu reporte llegó al equipo.",
+    "back": "Volver a donde estabas",
+    "errors": {
+      "required": "Describe qué pasó.",
+      "email": "Revisa este correo.",
+      "imageType": "Elige un archivo de imagen (PNG, JPEG, GIF o WebP).",
+      "imageSize": "La imagen pesa más de 5 MB.",
+      "tooMany": "Demasiados reportes desde aquí en la última hora. Inténtalo más tarde.",
+      "expired": "El formulario caducó. Recarga la página y envía de nuevo.",
+      "generic": "No se pudo enviar. Inténtalo de nuevo en un momento."
+    }
   }
 }

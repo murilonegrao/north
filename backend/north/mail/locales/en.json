@@ -48,6 +48,10 @@
     "job_failed": {
       "subject": "North: job #{id} {status}",
       "body": "Job #{id} ({title}) ended as “{status}” at {at}.\n\n{error}\n\nLog: {url}"
+    },
+    "feedback": {
+      "subject": "North: {kind_label} — {summary}",
+      "body": "{kind_label}, sent from the site's form.\n\nWhat happened:\n{message}\n\nReply to: {reply}\nPage: {page}\nPage language: {page_locale}\nVersion: {version}\nBrowser: {browser}\nAccount: {account}\nScreenshot: {screenshot}\nReceived at {at}."
     }
   },
   "changes": {
@@ -62,5 +66,14 @@
     "failed": "failed",
     "attention": "needs attention",
     "cancelled": "cancelled"
+  },
+  "feedback": {
+    "problem": "Error report",
+    "suggestion": "Suggestion",
+    "no_reply": "not given (no answer possible)",
+    "no_page": "not known",
+    "anonymous": "not signed in",
+    "attached": "attached",
+    "none": "none"
   }
 }

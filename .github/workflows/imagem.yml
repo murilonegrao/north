@@ -92,6 +92,8 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          build-args: |
+            GIT_SHA=${{ github.sha }}
           tags: |
             ${{ steps.nome.outputs.repo }}:${{ steps.nome.outputs.tag }}
             ${{ steps.nome.outputs.repo }}:main

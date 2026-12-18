@@ -36,6 +36,10 @@
     "english-course": {
       "title": "{title} · {provider} · North",
       "description": "Every English course on Ireland's official Stamp 2 lists (ILEP and TrustEd Ireland), by city, exam, level and hours a week, with the source of every value."
+    },
+    "feedback": {
+      "title": "Report a problem or suggestion · North",
+      "description": "Tell the North team about an error on the site or an idea to improve it."
     }
   },
   "es": {
@@ -75,6 +79,10 @@
     "english-course": {
       "title": "{title} · {provider} · North",
       "description": "Todos los cursos de inglés de las listas oficiales del Stamp 2 de Irlanda (ILEP y TrustEd Ireland), por ciudad, examen, nivel y horas semanales, con la fuente de cada dato."
+    },
+    "feedback": {
+      "title": "Reportar un error o sugerencia · North",
+      "description": "Cuéntale al equipo de North un error en el sitio o una idea para mejorarlo."
     }
   },
   "pt-BR": {
@@ -114,6 +122,10 @@
     "english-course": {
       "title": "{title} · {provider} · North",
       "description": "Todos os cursos de inglês das listas oficiais do Stamp 2 da Irlanda (ILEP e TrustEd Ireland), por cidade, exame, nível e horas por semana, com a fonte de cada dado."
+    },
+    "feedback": {
+      "title": "Reportar erro ou sugestão · North",
+      "description": "Conte à equipe do North um erro no site ou uma ideia para melhorar."
     }
   },
   "zh-Hans": {
@@ -153,6 +165,10 @@
     "english-course": {
       "title": "{title} · {provider} · North",
       "description": "爱尔兰 Stamp 2 官方清单（ILEP 和 TrustEd Ireland）上的所有英语课程，可按城市、考试、级别和每周课时筛选，每项数据都注明来源。"
+    },
+    "feedback": {
+      "title": "报告问题或提出建议 · North",
+      "description": "告诉 North 团队网站上的错误或改进想法。"
     }
   }
 }

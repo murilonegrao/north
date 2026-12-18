@@ -77,6 +77,11 @@ class Settings(BaseSettings):
     # Sender, e.g. "North <north@harpia.info>"; the address must be the SMTP account's.
     mail_from: str | None = None
     mail_reply_to: str | None = None
+    # "Report a problem or suggestion" (record 0012): where the reports go. Set only on the
+    # server; never sent to the browser.
+    feedback_to: str = "contato@harpia.info"
+    # Commit the image was built from (Dockerfile build argument); shown in feedback reports.
+    git_sha: str | None = None
 
     # ---- Google products & SEO (docs/google-seo-setup.md).
     # All optional; when unset, no Google scripts, verification meta, or consent banner render.

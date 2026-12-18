@@ -467,5 +467,37 @@
       "title": "Advertising",
       "description": "Campaign measurement and remarketing (Google Ads and Meta Pixel). Off by default until you allow it."
     }
+  },
+  "feedback": {
+    "link": "Report a problem or suggestion",
+    "pageTitle": "Report a problem or suggestion · North",
+    "pageDescription": "Tell the North team about an error on the site or an idea to improve it.",
+    "heading": "Report a problem or suggestion",
+    "intro": "Found something wrong or have an idea? Tell us here; the team reads every report.",
+    "kind": "Type",
+    "kindProblem": "Problem",
+    "kindSuggestion": "Suggestion",
+    "message": "What happened?",
+    "messageHint": "What you did, what you expected and what you saw. Required.",
+    "email": "Your email for a reply (optional)",
+    "emailHint": "Only to answer this report.",
+    "screenshot": "Screenshot (optional)",
+    "screenshotHint": "An image, up to 5 MB.",
+    "website": "Leave this field empty",
+    "privacy": "We also receive the page you came from, your browser and the site version.",
+    "send": "Send",
+    "sending": "Sending…",
+    "received": "Received, thank you",
+    "receivedBody": "Your report reached the team.",
+    "back": "Back to where you were",
+    "errors": {
+      "required": "Describe what happened.",
+      "email": "Check this email address.",
+      "imageType": "Choose an image file (PNG, JPEG, GIF or WebP).",
+      "imageSize": "The image is larger than 5 MB.",
+      "tooMany": "Too many reports from here in the last hour. Try again later.",
+      "expired": "The form expired. Reload the page and send again.",
+      "generic": "Could not send. Try again in a moment."
+    }
   }
 }

@@ -470,5 +470,37 @@
       "title": "Publicidade",
       "description": "Medição de campanhas e remarketing (Google Ads e Pixel da Meta). Desativada por padrão até você autorizar."
     }
+  },
+  "feedback": {
+    "link": "Reportar erro ou sugestão",
+    "pageTitle": "Reportar erro ou sugestão · North",
+    "pageDescription": "Conte à equipe do North um erro no site ou uma ideia para melhorar.",
+    "heading": "Reportar erro ou sugestão",
+    "intro": "Achou algo errado ou tem uma ideia? Conte aqui; a equipe lê cada relato.",
+    "kind": "Tipo",
+    "kindProblem": "Erro",
+    "kindSuggestion": "Sugestão",
+    "message": "O que aconteceu?",
+    "messageHint": "O que você fez, o que esperava e o que viu. Obrigatório.",
+    "email": "Seu e-mail para resposta (opcional)",
+    "emailHint": "Só para responder a este relato.",
+    "screenshot": "Print (opcional)",
+    "screenshotHint": "Uma imagem, até 5 MB.",
+    "website": "Deixe este campo vazio",
+    "privacy": "Também recebemos a página de onde você veio, o navegador e a versão do site.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "received": "Recebido, obrigado",
+    "receivedBody": "Seu relato chegou à equipe.",
+    "back": "Voltar para onde você estava",
+    "errors": {
+      "required": "Descreva o que aconteceu.",
+      "email": "Confira este e-mail.",
+      "imageType": "Escolha um arquivo de imagem (PNG, JPEG, GIF ou WebP).",
+      "imageSize": "A imagem tem mais de 5 MB.",
+      "tooMany": "Muitos relatos daqui na última hora. Tente mais tarde.",
+      "expired": "O formulário expirou. Recarregue a página e envie de novo.",
+      "generic": "Não foi possível enviar. Tente de novo em instantes."
+    }
   }
 }

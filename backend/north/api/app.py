@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from north import __version__, telemetry
 from north.api.admin import router as admin_router
+from north.api.feedback import router as feedback_router
 from north.api.programs import router as programs_router
 from north.api.seo import (
     GOOGLE_CONNECT_HOSTS,
@@ -125,8 +126,8 @@ UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 
 
 def cross_site(request: Request) -> bool:
-    """A state-changing admin request from another site (CSRF defence in depth, next to the
-    SameSite=Strict cookie and the CSRF token)."""
+    """A state-changing admin or feedback request from another site (CSRF defence in depth,
+    next to the SameSite=Strict cookie and the CSRF token)."""
     origin = request.headers.get("origin")
     if origin:
         host = request.headers.get("host", "")
@@ -140,7 +141,8 @@ async def _security_headers(request: Request,
     path = request.url.path
     is_admin = path.startswith(("/api/admin", "/admin"))
     is_api = path == "/api" or path.startswith("/api/")
-    if is_admin and request.method in UNSAFE_METHODS and cross_site(request):
+    has_state = is_admin or path.startswith("/api/feedback")
+    if has_state and request.method in UNSAFE_METHODS and cross_site(request):
         response: Response = JSONResponse({"detail": "cross-site request refused"},
                                           status_code=403)
     else:
@@ -178,6 +180,7 @@ def api_docs() -> HTMLResponse:
 
 app.include_router(programs_router)
 app.include_router(admin_router)
+app.include_router(feedback_router)
 
 
 @app.exception_handler(DatabaseNotConfigured)

@@ -34,6 +34,7 @@ updated: 2026-11-22
 | 2.0 | 2026-11-22 | Murilo | scope change after elicitation round 3 (record 0008): English placement test, Ireland (English courses and higher education at NFQ 6–10) and every US award level and field; new SO6–SO9, FR-28 to FR-35, NFR-17 to NFR-19, BR-18 to BR-21; FR-02, FR-03, FR-10, FR-11, FR-16, FR-20, FR-21, FR-26, NFR-02, C-09, BR-01, BR-04, BR-07, BR-08, BR-11 and BR-17 changed; new user class and persona update |
 | 2.1 | 2026-11-22 | Murilo | contacts from official lists (ILEP, TrustEd, DAPIP, IPEDS HD) kept privately for the admin (record 0009): NFR-10, FR-05 and FR-30 changed |
 | 2.2 | 2026-12-06 | Murilo | observability with OpenTelemetry (record 0010): new NFR-20 and Q35 |
+| 2.3 | 2026-12-18 | Murilo | report a problem or suggestion (record 0012): new FR-36 |
 
 ---
 
@@ -290,6 +291,7 @@ Interviews and surveys with other students are deferred until after the MVP. For
 | FR-28 | run a placement test of about 60–70 original items in four skills (grammar 20, vocabulary 15, reading 3 texts × 4, listening 3 clips × 4 with pre-generated audio and its script), loaded from the versioned item bank in `data/placement/items/`; it takes at most 25 minutes and runs without an account | Must | UC12 |
 | FR-29 | compute a band per skill (the highest band with ≥ 70% correct and every lower band ≥ 70%) and an overall band (median of the skills; with an even count, the lower of the two middle bands), and show the matching ranges of IELTS Academic, TOEFL iBT (1–6, with the 0–120 concordance as secondary until 2028-01-31), Cambridge English Scale, Duolingo, PTE Academic, LanguageCert Academic and Trinity ISE, taken only from `data/reference/cefr_test_mappings.csv`; per-skill ranges only where the test owner publishes them; the result keeps the label of BR-19 | Must | UC12 |
 | FR-35 | keep the placement result in the browser (with JSON export and monthly retake showing the change per skill), use it as the profile's estimated band to filter English courses (`cefr_entry` ≤ overall band), and, for a degree program the user picked, show the gap to its English minimum as a target score that the English-course search can use (SO9) | Must | UC12, UC04 |
+| FR-36 | every public and admin page links to a "Report a problem or suggestion" form (type, what happened, optional reply email, optional screenshot up to 5 MiB); the server emails it to the team with the page, language, version, browser and signed-in account, never showing the team's address; signed token in a header (CSRF), honeypot, minimum fill time, 5 per hour per address and per account (record 0012) | Should | — |
 
 **Assisted extraction**
 | ID | The system shall… | Priority | UC |
