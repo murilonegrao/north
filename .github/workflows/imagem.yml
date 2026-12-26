@@ -7,7 +7,7 @@ name: imagem
 on:
   push:
     branches: [main]
-  pull_request:
+  # No pull_request: tests run locally before the merge (scripts/provas.sh); here, only on main.
   workflow_dispatch:
 
 # Least privilege: read-only token by default; only the image job may write packages.
