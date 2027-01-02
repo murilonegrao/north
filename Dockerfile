@@ -4,7 +4,7 @@
 
 # Web: Vue 3 + Vite build. The shell has no data; everything comes from the API.
 # node:22-slim
-FROM node:22-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS web
+FROM node:22-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json web/.npmrc ./
 # No install scripts: dependencies run no code at install time.
@@ -17,7 +17,7 @@ RUN npm run build
 
 # API: FastAPI on uvicorn, serving /api and the web build with SPA fallback.
 # python:3.12-slim
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 # ghcr.io/astral-sh/uv:0.13
 COPY --from=ghcr.io/astral-sh/uv:0.13@sha256:d3b601f0c7b118bc1753febf7c41cc80981df678445e0254284eecf84db79a7d /uv /usr/local/bin/uv
 WORKDIR /app
